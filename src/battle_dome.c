@@ -2534,7 +2534,7 @@ static void CalcDomeMonStats(u16 species, int level, int ivs, u8 evBits, u8 natu
 
     if (species == SPECIES_SHEDINJA)
     {
-        stats[STAT_HP] = 1;
+        stats[STAT_HP] = 16;
     }
     else
     {
