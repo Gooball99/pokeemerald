@@ -2844,7 +2844,7 @@ void CalculateMonStats(struct Pokemon *mon)
 
     if (species == SPECIES_SHEDINJA)
     {
-        newMaxHP = 1;
+        newMaxHP = 16;
     }
     else
     {
@@ -2866,7 +2866,8 @@ void CalculateMonStats(struct Pokemon *mon)
 
     if (species == SPECIES_SHEDINJA)
     {
-        if (currentHP != 0 || oldMaxHP == 0)
+        // If Shedinja is currently fainted, go to 1 hp on levelup.
+        if (currentHP == 0 || oldMaxHP == 0)
             currentHP = 1;
         else
             return;
