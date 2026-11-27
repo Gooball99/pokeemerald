@@ -2866,8 +2866,9 @@ void CalculateMonStats(struct Pokemon *mon)
 
     if (species == SPECIES_SHEDINJA)
     {
-        if (currentHP != 0 || oldMaxHP == 0)
-            currentHP = 16; // Come back to this, used to be 1. This could very well make it so Shedinja has hp set to 16 when leveling up, which is unintended.
+        // If Shedinja is currently fainted, go to 1 hp on levelup.
+        if (currentHP == 0 || oldMaxHP == 0)
+            currentHP = 1;
         else
             return;
     }
