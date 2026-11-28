@@ -24,4 +24,12 @@ enum PokemonSummaryScreenMode
     SUMMARY_MODE_SELECT_MOVE,
 };
 
+// An additional enum to denote what particular version of the skill screen you're on
+enum PokemonSkillScreenWindow
+{
+    SKILL_SCREEN_STATS,
+    SKILL_SCREEN_IVS,
+    SKILL_SCREEN_EVS,
+};
+
 #endif // GUARD_POKEMON_SUMMARY_SCREEN_H

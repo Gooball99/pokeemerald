@@ -165,6 +165,18 @@ static EWRAM_DATA struct PokemonSummaryScreenData
         u8 sanity; // 0x35
         u8 OTName[17]; // 0x36
         u32 OTID; // 0x48
+        u16 maxHPIV;
+        u16 atkIV;
+        u16 defIV;
+        u16 spatkIV;
+        u16 spdefIV;
+        u16 speedIV;
+        u16 maxHPEV;
+        u16 atkEV;
+        u16 defEV;
+        u16 spatkEV;
+        u16 spdefEV;
+        u16 speedEV;
     } summary;
     u16 bgTilemapBuffers[PSS_PAGE_COUNT][2][0x400];
     u8 mode;
@@ -172,6 +184,7 @@ static EWRAM_DATA struct PokemonSummaryScreenData
     u8 curMonIndex;
     u8 maxMonIndex;
     u8 currPageIndex;
+    u8 currSkillPage;
     u8 minPageIndex;
     u8 maxPageIndex;
     bool8 lockMonFlag; // This is used to prevent the player from changing Pokémon in the move deleter select, etc, but it is not needed because the input is handled differently there
@@ -197,7 +210,11 @@ static void CB2_InitSummaryScreen(void);
 static void InitBGs(void);
 static bool8 DecompressGraphics(void);
 static void CopyMonToSummaryStruct(struct Pokemon *);
+static void ClearStatLabel(u32 length, u32 statsCoordX, u32 statsCoordY);
+static void WriteToStatsTilemapBuffer(u32 length, u32 block, u32 statsCoordX, u32 statsCoordY);
 static bool8 ExtractMonDataToSummaryStruct(struct Pokemon *);
+static void ExtractMonStatSpecificData(struct PokeSummary *sum, struct Pokemon *mon);
+static void UpdateStatScreenHeaders(void);
 static void SetDefaultTilemaps(void);
 static void CloseSummaryScreen(u8);
 static void Task_HandleInput(u8);
@@ -1131,6 +1148,7 @@ void ShowPokemonSummaryScreen(u8 mode, void *mons, u8 monIndex, u8 maxMonIndex, 
     }
 
     sMonSummaryScreen->currPageIndex = sMonSummaryScreen->minPageIndex;
+    sMonSummaryScreen->currSkillPage = SKILL_SCREEN_STATS;
     SummaryScreen_SetAnimDelayTaskId(TASK_NONE);
 
     if (gMonSpritesGfxPtr == NULL)
@@ -1431,25 +1449,11 @@ static bool8 ExtractMonDataToSummaryStruct(struct Pokemon *mon)
     case 2:
         if (sMonSummaryScreen->monList.mons == gPlayerParty || sMonSummaryScreen->mode == SUMMARY_MODE_BOX || sMonSummaryScreen->handleDeoxys == TRUE)
         {
-            sum->nature = GetNature(mon);
-            sum->currentHP = GetMonData(mon, MON_DATA_HP);
-            sum->maxHP = GetMonData(mon, MON_DATA_MAX_HP);
-            sum->atk = GetMonData(mon, MON_DATA_ATK);
-            sum->def = GetMonData(mon, MON_DATA_DEF);
-            sum->spatk = GetMonData(mon, MON_DATA_SPATK);
-            sum->spdef = GetMonData(mon, MON_DATA_SPDEF);
-            sum->speed = GetMonData(mon, MON_DATA_SPEED);
+            ExtractMonStatSpecificData(sum, mon);
         }
         else
         {
-            sum->nature = GetNature(mon);
-            sum->currentHP = GetMonData(mon, MON_DATA_HP);
-            sum->maxHP = GetMonData(mon, MON_DATA_MAX_HP);
-            sum->atk = GetMonData(mon, MON_DATA_ATK2);
-            sum->def = GetMonData(mon, MON_DATA_DEF2);
-            sum->spatk = GetMonData(mon, MON_DATA_SPATK2);
-            sum->spdef = GetMonData(mon, MON_DATA_SPDEF2);
-            sum->speed = GetMonData(mon, MON_DATA_SPEED2);
+            ExtractMonStatSpecificData(sum, mon);
         }
         break;
     case 3:
@@ -1469,6 +1473,37 @@ static bool8 ExtractMonDataToSummaryStruct(struct Pokemon *mon)
     }
     sMonSummaryScreen->switchCounter++;
     return FALSE;
+}
+
+// I'm unsure why this code is ever repeated, but it is so let's make it cleaner
+static void ExtractMonStatSpecificData(struct PokeSummary *sum, struct Pokemon *mon)
+{
+    sum->nature = GetNature(mon);
+
+    // Basic Stats
+    sum->currentHP = GetMonData(mon, MON_DATA_HP);
+    sum->maxHP = GetMonData(mon, MON_DATA_MAX_HP);
+    sum->atk = GetMonData(mon, MON_DATA_ATK);
+    sum->def = GetMonData(mon, MON_DATA_DEF);
+    sum->spatk = GetMonData(mon, MON_DATA_SPATK);
+    sum->spdef = GetMonData(mon, MON_DATA_SPDEF);
+    sum->speed = GetMonData(mon, MON_DATA_SPEED);    
+
+    // Individual Values
+    sum->maxHPIV = GetMonData(mon, MON_DATA_HP_IV);
+    sum->atkIV = GetMonData(mon, MON_DATA_ATK_IV);
+    sum->defIV = GetMonData(mon, MON_DATA_DEF_IV);
+    sum->spatkIV = GetMonData(mon, MON_DATA_SPATK_IV);
+    sum->spdefIV = GetMonData(mon, MON_DATA_SPDEF_IV);
+    sum->speedIV = GetMonData(mon, MON_DATA_SPEED_IV);    
+
+    // Effort Values
+    sum->maxHPEV = GetMonData(mon, MON_DATA_HP_EV);
+    sum->atkEV = GetMonData(mon, MON_DATA_ATK_EV);
+    sum->defEV = GetMonData(mon, MON_DATA_DEF_EV);
+    sum->spatkEV = GetMonData(mon, MON_DATA_SPATK_EV);
+    sum->spdefEV = GetMonData(mon, MON_DATA_SPDEF_EV);
+    sum->speedEV = GetMonData(mon, MON_DATA_SPEED_EV);  
 }
 
 static void SetDefaultTilemaps(void)
@@ -1565,6 +1600,25 @@ static void Task_HandleInput(u8 taskId)
                     SwitchToMoveSelection(taskId);
                 }
             }
+            // Case for being on the Pokemon Skill Screen
+            else
+            {
+                // Increment our skill page, handle wrapping case
+                sMonSummaryScreen->currSkillPage++;
+                if(sMonSummaryScreen->currSkillPage > SKILL_SCREEN_EVS)
+                    sMonSummaryScreen->currSkillPage = SKILL_SCREEN_STATS;
+                PlaySE(SE_SELECT);
+
+                // Still need to redo the text drawing
+                FillWindowPixelBuffer(sMonSummaryScreen->windowIds[PSS_DATA_WINDOW_SKILLS_STATS_LEFT], 0);
+                FillWindowPixelBuffer(sMonSummaryScreen->windowIds[PSS_DATA_WINDOW_SKILLS_STATS_RIGHT], 0);
+
+                BufferLeftColumnStats();
+                PrintLeftColumnStats();
+                BufferRightColumnStats();
+                PrintRightColumnStats();
+                UpdateStatScreenHeaders();
+            }
         }
         else if (JOY_NEW(B_BUTTON))
         {
@@ -1573,6 +1627,60 @@ static void Task_HandleInput(u8 taskId)
             BeginCloseSummaryScreen(taskId);
         }
     }
+}
+
+// This section is taken from the pokeemerald expansion. I hate the magic numbers...
+static void UpdateStatScreenHeaders(void)
+{
+    u32 statsBlock = 169;
+    u32 ivsBlock = 221;
+    u32 evsBlock = 218;
+
+    u32 statsCoordX = 44;
+    u32 statsCoordY = 102;
+
+    u32 statsLength = 3;
+    u32 ivEvLength = 2;
+
+    ClearStatLabel(statsLength, statsCoordX-3, statsCoordY);
+    
+    switch (sMonSummaryScreen->currSkillPage)
+    {
+        case SKILL_SCREEN_STATS:
+            WriteToStatsTilemapBuffer(statsLength, statsBlock, statsCoordX, statsCoordY);
+            break;
+        case SKILL_SCREEN_IVS:
+            WriteToStatsTilemapBuffer(ivEvLength, ivsBlock, statsCoordX, statsCoordY);
+            break;
+        case SKILL_SCREEN_EVS:
+            WriteToStatsTilemapBuffer(ivEvLength, evsBlock, statsCoordX, statsCoordY);
+            break;
+        default:
+            WriteToStatsTilemapBuffer(statsLength, statsBlock, statsCoordX, statsCoordY);
+            break;
+    }
+
+    CopyBgTilemapBufferToVram(1);
+
+}
+
+static void ClearStatLabel(u32 length, u32 statsCoordX, u32 statsCoordY)
+{
+    u32 blankStatsBlock = 1241;
+
+    u32 i;
+    u32 blankOffset = 3;
+
+    for (i = 0; i <= length; i++)
+        FillBgTilemapBufferRect(1, blankStatsBlock, statsCoordX + blankOffset + i, statsCoordY, 1, 1, 2);
+}
+
+static void WriteToStatsTilemapBuffer(u32 length, u32 block, u32 statsCoordX, u32 statsCoordY)
+{
+    u32 i;
+
+    for (i = 0; i <= length; i++)
+        FillBgTilemapBufferRect(1, block + i, statsCoordX + i, statsCoordY, 1, 1, 2);
 }
 
 static void ChangeSummaryPokemon(u8 taskId, s8 delta)
@@ -3395,10 +3503,29 @@ static void BufferLeftColumnStats(void)
     u8 *attackString = Alloc(8);
     u8 *defenseString = Alloc(8);
 
-    ConvertIntToDecimalStringN(currentHPString, sMonSummaryScreen->summary.currentHP, STR_CONV_MODE_RIGHT_ALIGN, 3);
-    ConvertIntToDecimalStringN(maxHPString, sMonSummaryScreen->summary.maxHP, STR_CONV_MODE_RIGHT_ALIGN, 3);
-    ConvertIntToDecimalStringN(attackString, sMonSummaryScreen->summary.atk, STR_CONV_MODE_RIGHT_ALIGN, 7);
-    ConvertIntToDecimalStringN(defenseString, sMonSummaryScreen->summary.def, STR_CONV_MODE_RIGHT_ALIGN, 7);
+    if (sMonSummaryScreen->currSkillPage == SKILL_SCREEN_STATS)
+    {
+        ConvertIntToDecimalStringN(currentHPString, sMonSummaryScreen->summary.currentHP, STR_CONV_MODE_RIGHT_ALIGN, 3);
+        ConvertIntToDecimalStringN(maxHPString, sMonSummaryScreen->summary.maxHP, STR_CONV_MODE_RIGHT_ALIGN, 3);
+        ConvertIntToDecimalStringN(attackString, sMonSummaryScreen->summary.atk, STR_CONV_MODE_RIGHT_ALIGN, 7);
+        ConvertIntToDecimalStringN(defenseString, sMonSummaryScreen->summary.def, STR_CONV_MODE_RIGHT_ALIGN, 7);
+    }
+
+    else if (sMonSummaryScreen->currSkillPage == SKILL_SCREEN_IVS)
+    {
+        ConvertIntToDecimalStringN(currentHPString, sMonSummaryScreen->summary.currentHP, STR_CONV_MODE_RIGHT_ALIGN, 3); // TODO: not needed
+        ConvertIntToDecimalStringN(maxHPString, sMonSummaryScreen->summary.maxHPIV, STR_CONV_MODE_RIGHT_ALIGN, 3);
+        ConvertIntToDecimalStringN(attackString, sMonSummaryScreen->summary.atkIV, STR_CONV_MODE_RIGHT_ALIGN, 7);
+        ConvertIntToDecimalStringN(defenseString, sMonSummaryScreen->summary.defIV, STR_CONV_MODE_RIGHT_ALIGN, 7);
+    }
+
+    else if (sMonSummaryScreen->currSkillPage == SKILL_SCREEN_EVS)
+    {
+        ConvertIntToDecimalStringN(currentHPString, sMonSummaryScreen->summary.currentHP, STR_CONV_MODE_RIGHT_ALIGN, 3); // TODO: not needed
+        ConvertIntToDecimalStringN(maxHPString, sMonSummaryScreen->summary.maxHPEV, STR_CONV_MODE_RIGHT_ALIGN, 3);
+        ConvertIntToDecimalStringN(attackString, sMonSummaryScreen->summary.atkEV, STR_CONV_MODE_RIGHT_ALIGN, 7);
+        ConvertIntToDecimalStringN(defenseString, sMonSummaryScreen->summary.defEV, STR_CONV_MODE_RIGHT_ALIGN, 7);
+    }
 
     DynamicPlaceholderTextUtil_Reset();
     DynamicPlaceholderTextUtil_SetPlaceholderPtr(0, currentHPString);
@@ -3420,9 +3547,26 @@ static void PrintLeftColumnStats(void)
 
 static void BufferRightColumnStats(void)
 {
-    ConvertIntToDecimalStringN(gStringVar1, sMonSummaryScreen->summary.spatk, STR_CONV_MODE_RIGHT_ALIGN, 3);
-    ConvertIntToDecimalStringN(gStringVar2, sMonSummaryScreen->summary.spdef, STR_CONV_MODE_RIGHT_ALIGN, 3);
-    ConvertIntToDecimalStringN(gStringVar3, sMonSummaryScreen->summary.speed, STR_CONV_MODE_RIGHT_ALIGN, 3);
+    if (sMonSummaryScreen->currSkillPage == SKILL_SCREEN_STATS)
+    {
+        ConvertIntToDecimalStringN(gStringVar1, sMonSummaryScreen->summary.spatk, STR_CONV_MODE_RIGHT_ALIGN, 3);
+        ConvertIntToDecimalStringN(gStringVar2, sMonSummaryScreen->summary.spdef, STR_CONV_MODE_RIGHT_ALIGN, 3);
+        ConvertIntToDecimalStringN(gStringVar3, sMonSummaryScreen->summary.speed, STR_CONV_MODE_RIGHT_ALIGN, 3);
+    }
+
+    else if (sMonSummaryScreen->currSkillPage == SKILL_SCREEN_IVS)
+    {
+        ConvertIntToDecimalStringN(gStringVar1, sMonSummaryScreen->summary.spatkIV, STR_CONV_MODE_RIGHT_ALIGN, 3);
+        ConvertIntToDecimalStringN(gStringVar2, sMonSummaryScreen->summary.spdefIV, STR_CONV_MODE_RIGHT_ALIGN, 3);
+        ConvertIntToDecimalStringN(gStringVar3, sMonSummaryScreen->summary.speedIV, STR_CONV_MODE_RIGHT_ALIGN, 3);
+    }
+
+    else if (sMonSummaryScreen->currSkillPage == SKILL_SCREEN_EVS)
+    {
+        ConvertIntToDecimalStringN(gStringVar1, sMonSummaryScreen->summary.spatkEV, STR_CONV_MODE_RIGHT_ALIGN, 3);
+        ConvertIntToDecimalStringN(gStringVar2, sMonSummaryScreen->summary.spdefEV, STR_CONV_MODE_RIGHT_ALIGN, 3);
+        ConvertIntToDecimalStringN(gStringVar3, sMonSummaryScreen->summary.speedEV, STR_CONV_MODE_RIGHT_ALIGN, 3);
+    }
 
     DynamicPlaceholderTextUtil_Reset();
     DynamicPlaceholderTextUtil_SetPlaceholderPtr(0, gStringVar1);

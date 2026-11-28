@@ -4550,7 +4550,6 @@ void ItemUseCB_InflictStatus(u8 taskId, TaskFunc task)
     PlaySE(SE_M_EMBER);
     ClearMonAilmentRegion(&sPartyMenuBoxes[gPartyMenu.slotId]);
 
-
     GetMonNickname(mon, gStringVar1);
     StringExpandPlaceholders(gStringVar4, gText_PkmnBurned);
     DisplayPartyMenuMessage(gStringVar4, TRUE);
