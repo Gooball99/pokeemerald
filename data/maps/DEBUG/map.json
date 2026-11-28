@@ -2,7 +2,7 @@
   "id": "MAP_DEBUG",
   "name": "DEBUG",
   "layout": "LAYOUT_DEBUG",
-  "music": "MUS_SAFARI_ZONE",
+  "music": "MUS_PETALBURG",
   "region_map_section": "MAPSEC_DEBUG",
   "requires_flash": false,
   "weather": "WEATHER_NONE",

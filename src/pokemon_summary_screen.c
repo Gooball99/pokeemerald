@@ -3500,44 +3500,68 @@ static void BufferLeftColumnStats(void)
 {
     u8 *currentHPString = Alloc(8);
     u8 *maxHPString = Alloc(8);
-    u8 *attackString = Alloc(8);
-    u8 *defenseString = Alloc(8);
 
+    static const u8 sTextNatureDown[] = _("{COLOR}{08}"); // BLUE
+    static const u8 sTextNatureUp[] = _("{COLOR}{05}"); // RED
+    static const u8 sTextNatureNeutral[] = _("{COLOR}{01}"); // BLACK
+
+    u16 currentHP = 0;
+    u16 maxHP = 0;
+    u16 attack = 0;
+    u16 defense = 0;
+
+    u8 nature = 0;
+
+    u8 *gStringPtr1 = StringCopy(gStringVar1, sTextNatureNeutral);
+    u8 *gStringPtr2 = StringCopy(gStringVar2, sTextNatureNeutral);
+
+    switch (sMonSummaryScreen->currSkillPage)
+    {
+        case SKILL_SCREEN_STATS:
+            currentHP = sMonSummaryScreen->summary.currentHP;
+            maxHP = sMonSummaryScreen->summary.maxHP;
+            attack = sMonSummaryScreen->summary.atk;
+            defense = sMonSummaryScreen->summary.def;
+            break;
+        case SKILL_SCREEN_IVS:
+            maxHP = sMonSummaryScreen->summary.maxHPIV;
+            attack = sMonSummaryScreen->summary.atkIV;
+            defense = sMonSummaryScreen->summary.defIV;
+            break;
+        case SKILL_SCREEN_EVS:
+            maxHP = sMonSummaryScreen->summary.maxHPEV;
+            attack = sMonSummaryScreen->summary.atkEV;
+            defense = sMonSummaryScreen->summary.defEV;
+            break;
+    }
+
+    // Are we even in the skill screen with stats?
     if (sMonSummaryScreen->currSkillPage == SKILL_SCREEN_STATS)
     {
-        ConvertIntToDecimalStringN(currentHPString, sMonSummaryScreen->summary.currentHP, STR_CONV_MODE_RIGHT_ALIGN, 3);
-        ConvertIntToDecimalStringN(maxHPString, sMonSummaryScreen->summary.maxHP, STR_CONV_MODE_RIGHT_ALIGN, 3);
-        ConvertIntToDecimalStringN(attackString, sMonSummaryScreen->summary.atk, STR_CONV_MODE_RIGHT_ALIGN, 7);
-        ConvertIntToDecimalStringN(defenseString, sMonSummaryScreen->summary.def, STR_CONV_MODE_RIGHT_ALIGN, 7);
+        nature = GetNature(&sMonSummaryScreen->currentMon);
+        gStringPtr1 = gNatureStatTable[nature][STAT_ATK - 1] > 0 ? StringCopy(gStringVar1, sTextNatureUp) :
+                    gNatureStatTable[nature][STAT_ATK - 1] < 0 ? StringCopy(gStringVar1, sTextNatureDown) :
+                    StringCopy(gStringVar1, sTextNatureNeutral);
+
+        gStringPtr2 = gNatureStatTable[nature][STAT_DEF - 1] > 0 ? StringCopy(gStringVar2, sTextNatureUp) :
+                    gNatureStatTable[nature][STAT_DEF - 1] < 0 ? StringCopy(gStringVar2, sTextNatureDown) :
+                    StringCopy(gStringVar2, sTextNatureNeutral);    
     }
 
-    else if (sMonSummaryScreen->currSkillPage == SKILL_SCREEN_IVS)
-    {
-        ConvertIntToDecimalStringN(currentHPString, sMonSummaryScreen->summary.currentHP, STR_CONV_MODE_RIGHT_ALIGN, 3); // TODO: not needed
-        ConvertIntToDecimalStringN(maxHPString, sMonSummaryScreen->summary.maxHPIV, STR_CONV_MODE_RIGHT_ALIGN, 3);
-        ConvertIntToDecimalStringN(attackString, sMonSummaryScreen->summary.atkIV, STR_CONV_MODE_RIGHT_ALIGN, 7);
-        ConvertIntToDecimalStringN(defenseString, sMonSummaryScreen->summary.defIV, STR_CONV_MODE_RIGHT_ALIGN, 7);
-    }
-
-    else if (sMonSummaryScreen->currSkillPage == SKILL_SCREEN_EVS)
-    {
-        ConvertIntToDecimalStringN(currentHPString, sMonSummaryScreen->summary.currentHP, STR_CONV_MODE_RIGHT_ALIGN, 3); // TODO: not needed
-        ConvertIntToDecimalStringN(maxHPString, sMonSummaryScreen->summary.maxHPEV, STR_CONV_MODE_RIGHT_ALIGN, 3);
-        ConvertIntToDecimalStringN(attackString, sMonSummaryScreen->summary.atkEV, STR_CONV_MODE_RIGHT_ALIGN, 7);
-        ConvertIntToDecimalStringN(defenseString, sMonSummaryScreen->summary.defEV, STR_CONV_MODE_RIGHT_ALIGN, 7);
-    }
+    ConvertIntToDecimalStringN(currentHPString, currentHP, STR_CONV_MODE_RIGHT_ALIGN, 3);
+    ConvertIntToDecimalStringN(maxHPString, maxHP, STR_CONV_MODE_RIGHT_ALIGN, 3);
+    ConvertIntToDecimalStringN(gStringPtr1, attack, STR_CONV_MODE_RIGHT_ALIGN, 7);
+    ConvertIntToDecimalStringN(gStringPtr2, defense, STR_CONV_MODE_RIGHT_ALIGN, 7);
 
     DynamicPlaceholderTextUtil_Reset();
     DynamicPlaceholderTextUtil_SetPlaceholderPtr(0, currentHPString);
     DynamicPlaceholderTextUtil_SetPlaceholderPtr(1, maxHPString);
-    DynamicPlaceholderTextUtil_SetPlaceholderPtr(2, attackString);
-    DynamicPlaceholderTextUtil_SetPlaceholderPtr(3, defenseString);
+    DynamicPlaceholderTextUtil_SetPlaceholderPtr(2, gStringVar1);
+    DynamicPlaceholderTextUtil_SetPlaceholderPtr(3, gStringVar2);
     DynamicPlaceholderTextUtil_ExpandPlaceholders(gStringVar4, sStatsLeftColumnLayout);
 
     Free(currentHPString);
     Free(maxHPString);
-    Free(attackString);
-    Free(defenseString);
 }
 
 static void PrintLeftColumnStats(void)
@@ -3547,26 +3571,60 @@ static void PrintLeftColumnStats(void)
 
 static void BufferRightColumnStats(void)
 {
+    static const u8 sTextNatureDown[] = _("{COLOR}{08}"); // BLUE
+    static const u8 sTextNatureUp[] = _("{COLOR}{05}"); // RED
+    static const u8 sTextNatureNeutral[] = _("{COLOR}{01}"); // BLACK
+
+    u16 spatk = 0;
+    u16 spdef = 0;
+    u16 speed = 0;
+
+    u8 nature = 0;
+
+    u8 *gStringPtr1 = StringCopy(gStringVar1, sTextNatureNeutral);
+    u8 *gStringPtr2 = StringCopy(gStringVar2, sTextNatureNeutral);
+    u8 *gStringPtr3 = StringCopy(gStringVar3, sTextNatureNeutral);
+
+    switch (sMonSummaryScreen->currSkillPage)
+    {
+        case SKILL_SCREEN_STATS:
+            spatk = sMonSummaryScreen->summary.spatk;
+            spdef = sMonSummaryScreen->summary.spdef;
+            speed = sMonSummaryScreen->summary.speed;
+            break;
+        case SKILL_SCREEN_IVS:
+            spatk = sMonSummaryScreen->summary.spatkIV;
+            spdef = sMonSummaryScreen->summary.spdefIV;
+            speed = sMonSummaryScreen->summary.speedIV;
+            break;
+        case SKILL_SCREEN_EVS:
+            spatk = sMonSummaryScreen->summary.spatkEV;
+            spdef = sMonSummaryScreen->summary.spdefEV;
+            speed = sMonSummaryScreen->summary.speedEV;
+            break;
+    }
+    
+    // Are we even in the skill screen with stats?
     if (sMonSummaryScreen->currSkillPage == SKILL_SCREEN_STATS)
     {
-        ConvertIntToDecimalStringN(gStringVar1, sMonSummaryScreen->summary.spatk, STR_CONV_MODE_RIGHT_ALIGN, 3);
-        ConvertIntToDecimalStringN(gStringVar2, sMonSummaryScreen->summary.spdef, STR_CONV_MODE_RIGHT_ALIGN, 3);
-        ConvertIntToDecimalStringN(gStringVar3, sMonSummaryScreen->summary.speed, STR_CONV_MODE_RIGHT_ALIGN, 3);
+        // Are any of our stats affected by nature?
+        nature = GetNature(&sMonSummaryScreen->currentMon);
+        gStringPtr1 = gNatureStatTable[nature][STAT_SPATK - 1] > 0 ? StringCopy(gStringVar1, sTextNatureUp) :
+                    gNatureStatTable[nature][STAT_SPATK - 1] < 0 ? StringCopy(gStringVar1, sTextNatureDown) :
+                    StringCopy(gStringVar1, sTextNatureNeutral);
+
+        gStringPtr2 = gNatureStatTable[nature][STAT_SPDEF - 1] > 0 ? StringCopy(gStringVar2, sTextNatureUp) :
+                    gNatureStatTable[nature][STAT_SPDEF - 1] < 0 ? StringCopy(gStringVar2, sTextNatureDown) :
+                    StringCopy(gStringVar2, sTextNatureNeutral);
+
+        gStringPtr3 = gNatureStatTable[nature][STAT_SPEED - 1] > 0 ? StringCopy(gStringVar3, sTextNatureUp) :
+                    gNatureStatTable[nature][STAT_SPEED - 1] < 0 ? StringCopy(gStringVar3, sTextNatureDown) :
+                    StringCopy(gStringVar3, sTextNatureNeutral);
     }
 
-    else if (sMonSummaryScreen->currSkillPage == SKILL_SCREEN_IVS)
-    {
-        ConvertIntToDecimalStringN(gStringVar1, sMonSummaryScreen->summary.spatkIV, STR_CONV_MODE_RIGHT_ALIGN, 3);
-        ConvertIntToDecimalStringN(gStringVar2, sMonSummaryScreen->summary.spdefIV, STR_CONV_MODE_RIGHT_ALIGN, 3);
-        ConvertIntToDecimalStringN(gStringVar3, sMonSummaryScreen->summary.speedIV, STR_CONV_MODE_RIGHT_ALIGN, 3);
-    }
-
-    else if (sMonSummaryScreen->currSkillPage == SKILL_SCREEN_EVS)
-    {
-        ConvertIntToDecimalStringN(gStringVar1, sMonSummaryScreen->summary.spatkEV, STR_CONV_MODE_RIGHT_ALIGN, 3);
-        ConvertIntToDecimalStringN(gStringVar2, sMonSummaryScreen->summary.spdefEV, STR_CONV_MODE_RIGHT_ALIGN, 3);
-        ConvertIntToDecimalStringN(gStringVar3, sMonSummaryScreen->summary.speedEV, STR_CONV_MODE_RIGHT_ALIGN, 3);
-    }
+    ConvertIntToDecimalStringN(gStringPtr1, spatk, STR_CONV_MODE_RIGHT_ALIGN, 3);
+    ConvertIntToDecimalStringN(gStringPtr2, spdef, STR_CONV_MODE_RIGHT_ALIGN, 3);
+    ConvertIntToDecimalStringN(gStringPtr3, speed, STR_CONV_MODE_RIGHT_ALIGN, 3);
 
     DynamicPlaceholderTextUtil_Reset();
     DynamicPlaceholderTextUtil_SetPlaceholderPtr(0, gStringVar1);
