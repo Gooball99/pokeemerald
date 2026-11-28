@@ -666,11 +666,10 @@ Debug_ItemRareCandy::
 	finditem ITEM_RARE_CANDY
 	end
 
-Debug_ItemBurner::
-	finditem ITEM_DEBUG_BURNER
+Debug_ItemLighter::
+	finditem ITEM_LIGHTER
 	end
 
 Debug_BurnHeal::
 	finditem ITEM_BURN_HEAL
 	end
-	

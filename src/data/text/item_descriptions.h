@@ -1550,6 +1550,6 @@ static const u8 sOldSeaMapDesc[] = _(
     "that shows the way\n"
     "to a certain island.");
 
-static const u8 sBurnerDesc[] = _(
+static const u8 sLighterDesc[] = _(
     "Inflicts burn\n"
     "on a POKéMON.");

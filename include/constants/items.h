@@ -410,7 +410,7 @@ enum {
     ITEM_OLD_SEA_MAP,
 
     // Debug Additions
-    ITEM_DEBUG_BURNER,
+    ITEM_LIGHTER,
 
     ITEMS_COUNT
 };

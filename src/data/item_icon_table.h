@@ -403,7 +403,7 @@ const u32 *const gItemIconTable[ITEMS_COUNT + 1][2] =
     [ITEM_OLD_SEA_MAP] = {gItemIcon_OldSeaMap, gItemIconPalette_OldSeaMap},
 
     // Debug Additions
-    [ITEM_DEBUG_BURNER] = {gItemIcon_StatusHeal, gItemIconPalette_BurnHeal},
+    [ITEM_LIGHTER] = {gItemIcon_StatusHeal, gItemIconPalette_BurnHeal},
 
     // Return to field arrow
     [ITEMS_COUNT] = {gItemIcon_ReturnToFieldArrow, gItemIconPalette_ReturnToFieldArrow},

@@ -4499,6 +4499,7 @@ void ItemUseCB_InflictStatus(u8 taskId, TaskFunc task)
     u16 hp = 0;
     u16 species = 0;
     u32 status = 0;
+    s32 friendship = 0;
     u16 item = gSpecialVar_ItemId;
     
     // Get the information about this pokemon
@@ -4507,6 +4508,7 @@ void ItemUseCB_InflictStatus(u8 taskId, TaskFunc task)
     hp = GetMonData(mon, MON_DATA_HP);
     species = GetMonData(mon, MON_DATA_SPECIES);
     status = GetMonData(mon, MON_DATA_STATUS);
+    friendship = GetMonData(mon, MON_DATA_FRIENDSHIP);
 
     // Check if pokemon is fainted, is already statused, or is a type that cannot be burnt
     if (hp == 0 || status != STATUS1_NONE || gSpeciesInfo[species].types[0] == TYPE_FIRE || gSpeciesInfo[species].types[1] == TYPE_FIRE)
@@ -4523,10 +4525,18 @@ void ItemUseCB_InflictStatus(u8 taskId, TaskFunc task)
     status = STATUS1_BURN;
     SetMonData(mon, MON_DATA_STATUS, &status);   
 
+    // Lower friendship and make sure it is properly set to 0.
+    friendship = friendship - 5;
+    if (friendship < 0)
+        friendship = 0;
+
+    SetMonData(mon, MON_DATA_FRIENDSHIP, &friendship);
+
     // Sync with battler version of the mon if one so exists
     if (gMain.inBattle)
     {
         gBattleMons[gPartyMenu.slotId].status1 = status;
+        gBattleMons[gPartyMenu.slotId].friendship = friendship;
     }
 
     // Remove the item once used
