@@ -657,3 +657,19 @@ MagmaHideout_4F_EventScript_ItemMaxRevive::
 MagmaHideout_3F_3R_EventScript_ItemEscapeRope::
 	finditem ITEM_ESCAPE_ROPE
 	end
+
+Debug_ItemMasterBall::
+	finditem ITEM_MASTER_BALL
+	end
+
+Debug_ItemRareCandy::
+	finditem ITEM_RARE_CANDY
+	end
+
+Debug_ItemBurner::
+	finditem ITEM_DEBUG_BURNER
+	end
+
+Debug_BurnHeal::
+	finditem ITEM_BURN_HEAL
+	end

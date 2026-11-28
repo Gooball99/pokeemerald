@@ -384,6 +384,7 @@ static void CreateHeldItemSpriteForTrade(u8, bool8);
 static void SpriteCB_HeldItem(struct Sprite *);
 static void SetPartyMonAilmentGfx(struct Pokemon *, struct PartyMenuBox *);
 static void UpdatePartyMonAilmentGfx(u8, struct PartyMenuBox *);
+static void ClearMonAilmentRegion(struct PartyMenuBox *);
 static u8 GetPartyLayoutFromBattleType(void);
 static void Task_SetSacredAshCB(u8);
 static void CB2_ReturnToBagMenu(void);
@@ -4220,6 +4221,38 @@ static void UpdatePartyMonAilmentGfx(u8 status, struct PartyMenuBox *menuBox)
     }
 }
 
+// PIXEL_FILL colors:
+// 0 = Nothing
+// 1 = Border of pokemon selection color
+// 4 = lighter of the blues
+// 5 = darker of the blues
+static void ClearMonAilmentRegion(struct PartyMenuBox *menuBox)
+{
+    // Get the letter height and pokemon data
+    u8 letterHeight = GetFontAttribute(FONT_SMALL_NARROW, FONTATTR_MAX_LETTER_HEIGHT);
+    u8 textStartOffest = 4; // The offset from inforects' dimension, in pixels, of where the level text actually begins
+    struct Pokemon *mon = &gPlayerParty[gPartyMenu.slotId];
+
+    // Enter an empty string into the pokemon level area to clear it
+    // If we're in a double battle and are slot 0 or 1, fill with one color.
+    if (gPartyMenu.layout == PARTY_LAYOUT_DOUBLE && (gPartyMenu.slotId == 0 || gPartyMenu.slotId == 1))
+        FillWindowPixelRect(menuBox->windowId, PIXEL_FILL(5), menuBox->infoRects->dimensions[4], menuBox->infoRects->dimensions[5]+textStartOffest, 32, letterHeight); 
+    // In single battle menu settings, we only need slotID 0 to be filled this way
+    else if (gPartyMenu.slotId == 0)    
+        FillWindowPixelRect(menuBox->windowId, PIXEL_FILL(5), menuBox->infoRects->dimensions[4], menuBox->infoRects->dimensions[5]+textStartOffest, 32, letterHeight); 
+    // In the final case, we need to be a bit more particular since the right side mons have more colors
+    else
+    {
+        // Blue line, light line, blue line, light box, outline 
+        FillWindowPixelRect(menuBox->windowId, PIXEL_FILL(4), menuBox->infoRects->dimensions[4], menuBox->infoRects->dimensions[5]+textStartOffest, 32, 1); 
+        FillWindowPixelRect(menuBox->windowId, PIXEL_FILL(5), menuBox->infoRects->dimensions[4], menuBox->infoRects->dimensions[5]+textStartOffest+1, 32, 1); 
+        FillWindowPixelRect(menuBox->windowId, PIXEL_FILL(4), menuBox->infoRects->dimensions[4], menuBox->infoRects->dimensions[5]+textStartOffest+2, 32, 4); 
+        FillWindowPixelRect(menuBox->windowId, PIXEL_FILL(1), menuBox->infoRects->dimensions[4], menuBox->infoRects->dimensions[5]+textStartOffest+6, 32, 2); 
+    }
+    SetPartyMonAilmentGfx(mon, &sPartyMenuBoxes[gPartyMenu.slotId]);
+    CopyWindowToVram(sPartyMenuBoxes[gPartyMenu.slotId].windowId, COPYWIN_GFX);
+}
+
 static void LoadPartyMenuAilmentGfx(void)
 {
     LoadCompressedSpriteSheet(&sSpriteSheet_StatusIcons);
@@ -4457,6 +4490,53 @@ void ItemUseCB_Medicine(u8 taskId, TaskFunc task)
             gTasks[taskId].func = task;
         }
     }
+}
+
+// Function to inflict a status from an item, currently only burns
+void ItemUseCB_InflictStatus(u8 taskId, TaskFunc task)
+{
+    // Declare our variables
+    u16 hp = 0;
+    u16 species = 0;
+    u32 status = 0;
+    u16 item = gSpecialVar_ItemId;
+    
+    // Get the information about this pokemon
+    struct PartyMenuBox *menuBox = &sPartyMenuBoxes[gPartyMenu.slotId];
+    struct Pokemon *mon = &gPlayerParty[gPartyMenu.slotId];
+    hp = GetMonData(mon, MON_DATA_HP);
+    species = GetMonData(mon, MON_DATA_SPECIES);
+    status = GetMonData(mon, MON_DATA_STATUS);
+
+    // Check if pokemon is fainted, is already statused, or is a type that cannot be burnt
+    if (hp == 0 || status != STATUS1_NONE || gSpeciesInfo[species].types[0] == TYPE_FIRE || gSpeciesInfo[species].types[1] == TYPE_FIRE)
+    {
+        gPartyMenuUseExitCallback = FALSE;
+        PlaySE(SE_SELECT);
+        DisplayPartyMenuMessage(gText_WontHaveEffect, TRUE);
+        ScheduleBgCopyTilemapToVram(2);
+        gTasks[taskId].func = Task_ClosePartyMenuAfterText;
+        return;
+    }
+
+    // Inflict a burn
+    status = STATUS1_BURN;
+    SetMonData(mon, MON_DATA_STATUS, &status);   
+
+    // Remove the item once used
+    if (gPartyMenu.action != PARTY_ACTION_REUSABLE_ITEM)
+        RemoveBagItem(item, 1);
+
+    // Sound effect and message
+    PlaySE(SE_M_EMBER);
+    ClearMonAilmentRegion(&sPartyMenuBoxes[gPartyMenu.slotId]);
+
+
+    GetMonNickname(mon, gStringVar1);
+    StringExpandPlaceholders(gStringVar4, gText_PkmnBurned);
+    DisplayPartyMenuMessage(gStringVar4, TRUE);
+    ScheduleBgCopyTilemapToVram(2);
+    gTasks[taskId].func = task;
 }
 
 static void Task_DisplayHPRestoredMessage(u8 taskId)

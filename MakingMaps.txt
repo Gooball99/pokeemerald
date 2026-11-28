@@ -1,0 +1,13 @@
+A little guide for me in case I forget randomly how to make new maps.
+
+Go to include/constants/region_map_sections.h and add the new MAPSEC
+Add the new mapsec to region_map_sections.json
+
+
+
+ITEMS
+
+Items are super nonsense lmao.
+First, add a flag to include/constants/flags.h. I've added a section starting at DAVID_FLAGS
+If you don't set a flag the item can be collected one billion times.
+All item scripts are defined in item_ball_scripts.inc

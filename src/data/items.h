@@ -4537,4 +4537,15 @@ const struct Item gItems[] =
         .type = ITEM_USE_BAG_MENU,
         .fieldUseFunc = ItemUseOutOfBattle_CannotUse,
     },
+
+    [ITEM_DEBUG_BURNER] =
+    {
+        .name = _("BURNER"),
+        .itemId = ITEM_DEBUG_BURNER,
+        .price = 250,
+        .description = sBurnerDesc,
+        .pocket = POCKET_ITEMS,
+        .type = ITEM_USE_PARTY_MENU,
+        .fieldUseFunc = ItemUseOutOfBattle_InflictStatus,
+    },
 };

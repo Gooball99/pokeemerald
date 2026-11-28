@@ -409,6 +409,9 @@ enum {
     ITEM_MAGMA_EMBLEM,
     ITEM_OLD_SEA_MAP,
 
+    // Debug Additions
+    ITEM_DEBUG_BURNER,
+
     ITEMS_COUNT
 };
 

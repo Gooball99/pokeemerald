@@ -1336,11 +1336,20 @@
 
 #define FLAG_UNUSED_0x4FF                                           0x4FF // Unused Flag
 
+// Added flags for my purposes
+// If for some reason saves are messing up because of my flags, we can ignore this block
+// I'm pretty confident that missing with saveblocks like this may very well render old saves unusable, so just be mindful.
+// I'm doing this because it feels cleaner but if I'm starved for memory there are PLENTY of unuseds.
+#define DAVID_FLAGS                                                 (FLAG_UNUSED_0x4FF + 1)
+
+#define FLAG_ITEM_DEBUG_MASTERBALL                                         (FLAG_UNUSED_0x4FF + 1)
+#define FLAG_ITEM_DEBUG_RARE_CANDY                                         (FLAG_UNUSED_0x4FF + 1)
+
 // Trainer Flags
 // Trainer flags occupy 0x500 - 0x85F, the last 9 of which are unused
 // See constants/opponents.h. The values there + FLAG_TRAINER_FLAG_START are the flag IDs
 
-#define TRAINER_FLAGS_START                                         0x500
+#define TRAINER_FLAGS_START                                         (FLAG_UNUSED_0x4FF + 1) // 0x500 by default
 #define TRAINER_FLAGS_END                                           (TRAINER_FLAGS_START + MAX_TRAINERS_COUNT - 1) // 0x85F
 
 // System Flags
