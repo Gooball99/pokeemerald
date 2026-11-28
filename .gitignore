@@ -42,6 +42,7 @@ prefabs.json
 *.diff
 *.sym
 *.js
+*.bin
 /pokeemerald-*.png
 /pokeemerald_modern-*.png
 .porydaw/

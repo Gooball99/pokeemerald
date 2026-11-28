@@ -4779,3 +4779,21 @@ Route134_Text_HudsonPostBattle:
 	.string "Our boat drifted out to sea.\p"
 	.string "My buddy's a timid fellow, so I'm\n"
 	.string "worried about him.$"
+
+Debug_Text_TrainerIntro:
+	.string "This is a debug line to ensure\n"
+	.string "I can actually understand and\p"
+	.string "write text properly.$"
+
+Debug_Text_TrainerDefeat:
+	.string "I like to battle, but that doesn't\n"
+	.string "mean I'm good at it…$"
+
+Debug_Text_NotEnoughMons::
+	.string "Man you ain't got enough lil guys\n"
+	.string "to partake in this battle.$"
+
+Debug_Text_TrainerPostBattle:
+	.string "This time I'll do it!\p"
+	.string "I always think that, so I can't walk\n"
+	.string "away from fishing or POKéMON.$"

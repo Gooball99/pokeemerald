@@ -12434,3 +12434,16 @@ static const struct TrainerMonNoItemDefaultMoves sParty_MayLinkPlaceholder[] = {
     .species = SPECIES_KYOGRE,
     }
 };
+
+static const struct TrainerMonNoItemDefaultMoves sParty_Debug[] = {
+    {
+    .iv = 0,
+    .lvl = 3,
+    .species = SPECIES_WINGULL,
+    },
+    {
+    .iv = 0,
+    .lvl = 3,
+    .species = SPECIES_SHEDINJA,
+    }
+};

@@ -745,6 +745,12 @@ void ItemUseOutOfBattle_Medicine(u8 taskId)
     SetUpItemUseCallback(taskId);
 }
 
+void ItemUseOutOfBattle_InflictStatus(u8 taskId)
+{
+    gItemUseCB = ItemUseCB_InflictStatus;
+    SetUpItemUseCallback(taskId);
+}
+
 void ItemUseOutOfBattle_ReduceEV(u8 taskId)
 {
     gItemUseCB = ItemUseCB_ReduceEV;
@@ -1015,6 +1021,12 @@ static void ItemUseInBattle_ShowPartyMenu(u8 taskId)
 void ItemUseInBattle_Medicine(u8 taskId)
 {
     gItemUseCB = ItemUseCB_Medicine;
+    ItemUseInBattle_ShowPartyMenu(taskId);
+}
+
+void ItemUseInBattle_InflictStatus(u8 taskId)
+{
+    gItemUseCB = ItemUseCB_InflictStatus;
     ItemUseInBattle_ShowPartyMenu(taskId);
 }
 

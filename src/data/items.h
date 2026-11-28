@@ -4537,4 +4537,17 @@ const struct Item gItems[] =
         .type = ITEM_USE_BAG_MENU,
         .fieldUseFunc = ItemUseOutOfBattle_CannotUse,
     },
+
+    [ITEM_LIGHTER] =
+    {
+        .name = _("LIGHTER"),
+        .itemId = ITEM_LIGHTER,
+        .price = 250,
+        .description = sLighterDesc,
+        .pocket = POCKET_ITEMS,
+        .type = ITEM_USE_PARTY_MENU,
+        .fieldUseFunc = ItemUseOutOfBattle_InflictStatus,
+        .battleUsage = ITEM_B_USE_MEDICINE,
+        .battleUseFunc = ItemUseInBattle_InflictStatus,
+    },
 };
