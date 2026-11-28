@@ -673,3 +673,4 @@ Debug_ItemBurner::
 Debug_BurnHeal::
 	finditem ITEM_BURN_HEAL
 	end
+	
