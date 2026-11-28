@@ -4523,9 +4523,18 @@ void ItemUseCB_InflictStatus(u8 taskId, TaskFunc task)
     status = STATUS1_BURN;
     SetMonData(mon, MON_DATA_STATUS, &status);   
 
+    // Sync with battler version of the mon if one so exists
+    if (gMain.inBattle)
+    {
+        gBattleMons[gPartyMenu.slotId].status1 = status;
+    }
+
     // Remove the item once used
     if (gPartyMenu.action != PARTY_ACTION_REUSABLE_ITEM)
         RemoveBagItem(item, 1);
+
+    // Emit that an item was used
+    gPartyMenuUseExitCallback = TRUE;
 
     // Sound effect and message
     PlaySE(SE_M_EMBER);

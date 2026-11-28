@@ -27,6 +27,7 @@ void ItemUseOutOfBattle_CannotUse(u8 taskId);
 void ItemUseInBattle_PokeBall(u8 taskId);
 void ItemUseInBattle_StatIncrease(u8 taskId);
 void ItemUseInBattle_Medicine(u8 taskId);
+void ItemUseInBattle_InflictStatus(u8 taskId);
 void ItemUseInBattle_PPRecovery(u8 taskId);
 void ItemUseInBattle_Escape(u8 taskId);
 void ItemUseInBattle_EnigmaBerry(u8 taskId);

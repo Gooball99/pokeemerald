@@ -1024,6 +1024,12 @@ void ItemUseInBattle_Medicine(u8 taskId)
     ItemUseInBattle_ShowPartyMenu(taskId);
 }
 
+void ItemUseInBattle_InflictStatus(u8 taskId)
+{
+    gItemUseCB = ItemUseCB_InflictStatus;
+    ItemUseInBattle_ShowPartyMenu(taskId);
+}
+
 // Unused. Sacred Ash cannot be used in battle
 void ItemUseInBattle_SacredAsh(u8 taskId)
 {
