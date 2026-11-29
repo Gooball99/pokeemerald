@@ -763,6 +763,7 @@ static const TaskFunc sTextPrinterTasks[] =
 static const u8 sMemoNatureTextColor[] = _("{COLOR LIGHT_RED}{SHADOW GREEN}");
 static const u8 sMemoMiscTextColor[] = _("{COLOR WHITE}{SHADOW DARK_GRAY}"); // This is also affected by palettes, apparently
 static const u8 sStatsLeftColumnLayout[] = _("{DYNAMIC 0}/{DYNAMIC 1}\n{DYNAMIC 2}\n{DYNAMIC 3}");
+static const u8 sStatsLeftColumnLayoutEVIV[] = _("{DYNAMIC 1}\n{DYNAMIC 2}\n{DYNAMIC 3}");
 static const u8 sStatsRightColumnLayout[] = _("{DYNAMIC 0}\n{DYNAMIC 1}\n{DYNAMIC 2}");
 static const u8 sMovesPPLayout[] = _("{PP}{DYNAMIC 0}/{DYNAMIC 1}");
 
@@ -3549,7 +3550,8 @@ static void BufferLeftColumnStats(void)
     }
 
     ConvertIntToDecimalStringN(currentHPString, currentHP, STR_CONV_MODE_RIGHT_ALIGN, 3);
-    ConvertIntToDecimalStringN(maxHPString, maxHP, STR_CONV_MODE_RIGHT_ALIGN, 3);
+    sMonSummaryScreen->currSkillPage == SKILL_SCREEN_STATS ? ConvertIntToDecimalStringN(maxHPString, maxHP, STR_CONV_MODE_RIGHT_ALIGN, 3) :
+                                                             ConvertIntToDecimalStringN(maxHPString, maxHP, STR_CONV_MODE_RIGHT_ALIGN, 7);
     ConvertIntToDecimalStringN(gStringPtr1, attack, STR_CONV_MODE_RIGHT_ALIGN, 7);
     ConvertIntToDecimalStringN(gStringPtr2, defense, STR_CONV_MODE_RIGHT_ALIGN, 7);
 
@@ -3558,7 +3560,8 @@ static void BufferLeftColumnStats(void)
     DynamicPlaceholderTextUtil_SetPlaceholderPtr(1, maxHPString);
     DynamicPlaceholderTextUtil_SetPlaceholderPtr(2, gStringVar1);
     DynamicPlaceholderTextUtil_SetPlaceholderPtr(3, gStringVar2);
-    DynamicPlaceholderTextUtil_ExpandPlaceholders(gStringVar4, sStatsLeftColumnLayout);
+    sMonSummaryScreen->currSkillPage == SKILL_SCREEN_STATS ? DynamicPlaceholderTextUtil_ExpandPlaceholders(gStringVar4, sStatsLeftColumnLayout) :
+                                        DynamicPlaceholderTextUtil_ExpandPlaceholders(gStringVar4, sStatsLeftColumnLayoutEVIV);
 
     Free(currentHPString);
     Free(maxHPString);
