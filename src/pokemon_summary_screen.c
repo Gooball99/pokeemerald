@@ -3561,7 +3561,7 @@ static void BufferLeftColumnStats(void)
     DynamicPlaceholderTextUtil_SetPlaceholderPtr(2, gStringVar1);
     DynamicPlaceholderTextUtil_SetPlaceholderPtr(3, gStringVar2);
     sMonSummaryScreen->currSkillPage == SKILL_SCREEN_STATS ? DynamicPlaceholderTextUtil_ExpandPlaceholders(gStringVar4, sStatsLeftColumnLayout) :
-                                        DynamicPlaceholderTextUtil_ExpandPlaceholders(gStringVar4, sStatsLeftColumnLayoutEVIV);
+                                                             DynamicPlaceholderTextUtil_ExpandPlaceholders(gStringVar4, sStatsLeftColumnLayoutEVIV);
 
     Free(currentHPString);
     Free(maxHPString);
