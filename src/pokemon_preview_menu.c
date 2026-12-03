@@ -32,6 +32,7 @@
 
 EWRAM_DATA bool8 sPokemonPreviewMenuOpen = 0;
 EWRAM_DATA s16 sPokemonActiveSprites[MAX_NUM_SPRITES] = {0};
+EWRAM_DATA u16 sDrawnPokemon[MAX_NUM_SPRITES] = {0};
 
 // Util private functions
 static void CreatePokemonPreviewMenuTask(TaskFunc followupFunc);
@@ -41,12 +42,9 @@ static void ErasePokemonIcons(void);
 static bool32 InitPokemonPreviewMenuStep(void);
 static u8 GetWildMonHeaderData(u16 *landMons, u16 *surfMons, u16 *fishMons, u16 *rockMons);
 // Get mons, return number of unique encounters
-static u8 GetWildLandMonData(u16 headerId, u16 *landMons);
-static u8 GetWildSurfMonData(u16 headerId, u16 *surfMons);
-static u8 GetWildFishMonData(u16 headerId, u16 *fishMons);
-static u8 GetWildRockMonData(u16 headerId, u16 *rockMons);
+static u8 GetWildMonData(u16 headerId, u16 *landMons, u8 monType);
 // Draw mons, returns an index of where the next mon should be drawn
-static u8 DrawWildMonData(u8 drawIndex, u16 *mons, u8 numSlots);
+static void DrawWildMonData(u8 *drawIndex, u16 *mons, u8 numSlots);
 static u8 FilterUniqueMonData(const struct WildPokemon *monsInfo, u16 *monArray, size_t arraySize);
 static bool8 ArrayContainsMon(u16 *monArray, size_t size, u16 species);
 
@@ -87,6 +85,7 @@ static void PokemonPreviewMenuTask(u8 taskId)
 {
     if (InitPokemonPreviewMenuStep() == TRUE)
         SwitchTaskToFollowupFunc(taskId);
+    DestroyTask(taskId);
 }
 
 // This is where I'll need to find all the route data and all that jazz
@@ -110,16 +109,16 @@ static bool32 InitPokemonPreviewMenuStep(void)
     if(numPokemon == 0)
         return FALSE;
 
-    drawIndex += DrawWildMonData(drawIndex, landMons, NUM_LAND_MONS_ENCOUNTER_SLOTS);
-    drawIndex += DrawWildMonData(drawIndex, surfMons, NUM_WATER_MONS_ENCOUNTER_SLOTS);
-    drawIndex += DrawWildMonData(drawIndex, fishMons, NUM_FISHING_MONS_ENCOUNTER_SLOTS);
-    drawIndex += DrawWildMonData(drawIndex, rockMons, NUM_ROCK_SMASH_MONS_ENCOUNTER_SLOTS);
+    DrawWildMonData(&drawIndex, landMons, NUM_LAND_MONS_ENCOUNTER_SLOTS);
+    DrawWildMonData(&drawIndex, surfMons, NUM_WATER_MONS_ENCOUNTER_SLOTS);
+    DrawWildMonData(&drawIndex, fishMons, NUM_FISHING_MONS_ENCOUNTER_SLOTS);
+    DrawWildMonData(&drawIndex, rockMons, NUM_ROCK_SMASH_MONS_ENCOUNTER_SLOTS);
 
     LoadMessageBoxAndBorderGfx();
     FillWindowPixelBuffer(GetPokemonPreviewMenuWindowId(), PIXEL_FILL(1));
-    DrawStdWindowFrame(AddPokemonPreviewMenuWindow(numPokemon), FALSE);
+    DrawStdWindowFrame(AddPokemonPreviewMenuWindow(drawIndex), FALSE);
     CopyWindowToVram(GetPokemonPreviewMenuWindowId(), COPYWIN_FULL);
-    PlaySE(SE_DEX_SEARCH);
+    PlaySE(SE_DEX_PAGE);
     sPokemonPreviewMenuOpen = 1;
     return TRUE;
 }
@@ -134,57 +133,53 @@ static u8 GetWildMonHeaderData(u16 *landMons, u16 *surfMons, u16 *fishMons, u16 
     if(headerId == HEADER_NONE)
         return 0;
 
-    monCount = monCount + GetWildLandMonData(headerId, landMons);
-    monCount = monCount + GetWildSurfMonData(headerId, surfMons);
-    monCount = monCount + GetWildFishMonData(headerId, fishMons);
-    monCount = monCount + GetWildRockMonData(headerId, rockMons);
+    monCount = monCount + GetWildMonData(headerId, landMons, LAND_MON);
+    monCount = monCount + GetWildMonData(headerId, surfMons, SURF_MON);
+    monCount = monCount + GetWildMonData(headerId, fishMons, FISH_MON);
+    monCount = monCount + GetWildMonData(headerId, rockMons, ROCK_MON);
 
     return monCount;
 }
 
-// Mon Data Functions
-static u8 GetWildLandMonData(u16 headerId, u16 *landMons)
+// Mon Data Function
+static u8 GetWildMonData(u16 headerId, u16 *landMons, u8 monType)
 {
     const struct WildPokemonInfo *monsInfo;
-    monsInfo = gWildMonHeaders[headerId].landMonsInfo;
-    if (monsInfo == NULL)
-        return 0;
-    
-    // Now we can actually check which pokemon are present
-    return FilterUniqueMonData(monsInfo->wildPokemon, landMons, NUM_LAND_MONS_ENCOUNTER_SLOTS);
-}
+    // Determine which mon category we have
+    switch (monType)
+    {
+        case LAND_MON:
+            monsInfo = gWildMonHeaders[headerId].landMonsInfo;
+            if (monsInfo == NULL)
+                return 0;
+            
+            // Now we can actually check which pokemon are present
+            return FilterUniqueMonData(monsInfo->wildPokemon, landMons, NUM_LAND_MONS_ENCOUNTER_SLOTS);
+        case SURF_MON:
+            monsInfo = gWildMonHeaders[headerId].waterMonsInfo;
+            if (monsInfo == NULL)
+                return 0;
+            
+            // Now we can actually check which pokemon are present
+            return FilterUniqueMonData(monsInfo->wildPokemon, landMons, NUM_WATER_MONS_ENCOUNTER_SLOTS);
+        case FISH_MON:
+            monsInfo = gWildMonHeaders[headerId].fishingMonsInfo;
+            if (monsInfo == NULL)
+                return 0;
+            
+            // Now we can actually check which pokemon are present
+            return FilterUniqueMonData(monsInfo->wildPokemon, landMons, NUM_FISHING_MONS_ENCOUNTER_SLOTS);
+        case ROCK_MON:
+            monsInfo = gWildMonHeaders[headerId].rockSmashMonsInfo;
+            if (monsInfo == NULL)
+                return 0;
+            
+            // Now we can actually check which pokemon are present
+            return FilterUniqueMonData(monsInfo->wildPokemon, landMons, NUM_ROCK_SMASH_MONS_ENCOUNTER_SLOTS);
+        default:
+            return 0;
+    }
 
-static u8 GetWildSurfMonData(u16 headerId, u16 *surfMons)
-{
-    const struct WildPokemonInfo *monsInfo;
-    monsInfo = gWildMonHeaders[headerId].waterMonsInfo;
-    if (monsInfo == NULL)
-        return 0;
-    
-    // Now we can actually check which pokemon are present
-    return FilterUniqueMonData(monsInfo->wildPokemon, surfMons, NUM_WATER_MONS_ENCOUNTER_SLOTS);
-}
-
-static u8 GetWildFishMonData(u16 headerId, u16 *fishMons)
-{
-    const struct WildPokemonInfo *monsInfo;
-    monsInfo = gWildMonHeaders[headerId].fishingMonsInfo;
-    if (monsInfo == NULL)
-        return 0;
-    
-    // Now we can actually check which pokemon are present
-    return FilterUniqueMonData(monsInfo->wildPokemon, fishMons, NUM_FISHING_MONS_ENCOUNTER_SLOTS);
-}
-
-static u8 GetWildRockMonData(u16 headerId, u16 *rockMons)
-{
-    const struct WildPokemonInfo *monsInfo;
-    monsInfo = gWildMonHeaders[headerId].rockSmashMonsInfo;
-    if (monsInfo == NULL)
-        return 0;
-    
-    // Now we can actually check which pokemon are present
-    return FilterUniqueMonData(monsInfo->wildPokemon, rockMons, NUM_ROCK_SMASH_MONS_ENCOUNTER_SLOTS);
 }
 
 // Takes the struct of wild mons
@@ -213,32 +208,43 @@ static bool8 ArrayContainsMon(u16 *monArray, size_t size, u16 species)
     for (i = 0; i < size; i++)
     {
         if(monArray[i] == species)
-        {
-            DebugPrintfLevel(MGBA_LOG_DEBUG, "Found unique species: %d", species);
             return 1;
-        }
     }
-    DebugPrintfLevel(MGBA_LOG_DEBUG, "Species is a repeat: %d", species);
     return 0;
 }
 
 // Draw the pokemon functions
-static u8 DrawWildMonData(u8 drawIndex, u16 *mons, u8 numSlots)
+static void DrawWildMonData(u8 *drawIndex, u16 *mons, u8 numSlots)
 {
     u8 i = 0;
     u8 spriteId = 0;
+    
     for (i = 0; i < numSlots; i++)
     {
-        if (mons[i] != SPECIES_NONE)
+        if (mons[i] != SPECIES_NONE && !ArrayContainsMon(sDrawnPokemon, MAX_NUM_SPRITES, mons[i]))
         {
             LoadMonIconPalette(mons[i]);
-            spriteId = CreateMonIcon(mons[i], SpriteCB_MonIcon, (20 * drawIndex) + 15, 15, 4, 0, FALSE);
+            // If the pokemon is caught, don't withhold anything
+            if(GetSetPokedexFlag(SpeciesToNationalPokedexNum(mons[i]), FLAG_GET_CAUGHT))
+                spriteId = CreateMonIconNoPersonality(mons[i], SpriteCB_MonIcon, (20 * *drawIndex) + 17, 15, 4, FALSE);
+
+            // If the pokemon is seen but not caught, show a silhouette
+            else if (GetSetPokedexFlag(SpeciesToNationalPokedexNum(mons[i]), FLAG_GET_SEEN))
+                spriteId = CreateMonIconNoPersonality(SPECIES_OLD_UNOWN_Z, SpriteCB_MonIcon, (20 * *drawIndex) + 17, 15, 4, FALSE);
+            
+            // If the pokemon has never been seen, display a question mark sprite
+            else
+                spriteId = CreateMonIconNoPersonality(SPECIES_OLD_UNOWN_Z, SpriteCB_MonIcon, (20 * *drawIndex) + 17, 15, 4, FALSE);
             gSprites[spriteId].oam.priority = 0;
-            sPokemonActiveSprites[drawIndex] = spriteId;
-            drawIndex++;
+
+            // Save loaded sprites so we know what needs to be destroyed later
+            sPokemonActiveSprites[*drawIndex] = spriteId;
+            sDrawnPokemon[*drawIndex] = mons[i];
+
+            (*drawIndex)++;
+            DebugPrintfLevel(MGBA_LOG_DEBUG, "Species to draw: %d at index %d\n", mons[i], *drawIndex);
         }
     }
-    return drawIndex;
 }
 
 
@@ -265,6 +271,7 @@ static void ErasePokemonIcons(void)
         {
             FreeAndDestroyMonIconSprite(&gSprites[(u8)sPokemonActiveSprites[i]]);
             sPokemonActiveSprites[i] = 0;
+            sDrawnPokemon[i] = 0;
         }
     }
     FreeMonIconPalettes();

@@ -504,7 +504,7 @@ u8 GetStartMenuWindowId(void)
 u8 AddPokemonPreviewMenuWindow(u8 numPokemon)
 {
     if (sPokemonPreviewMenuWindowId == WINDOW_NONE)
-        sPokemonPreviewMenuWindowId = AddWindowParameterized(0, 1, 1, (numPokemon * 2), 3, 15, 0x139);
+        sPokemonPreviewMenuWindowId = AddWindowParameterized(0, 1, 1, (numPokemon * 2.5), 3, 15, 0x139);
     return sPokemonPreviewMenuWindowId;
 }
 

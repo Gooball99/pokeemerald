@@ -3,6 +3,14 @@
 
 extern bool8 (*gMenuCallback)(void);
 
+enum
+{
+    LAND_MON,
+    SURF_MON,
+    FISH_MON,
+    ROCK_MON,
+};
+
 void Task_ShowPokemonPreviewMenu(u8 taskId);
 void ShowPokemonPreviewMenu(void);
 void HidePokemonPreviewMenu(void);
