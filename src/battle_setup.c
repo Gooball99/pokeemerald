@@ -26,6 +26,7 @@
 #include "secret_base.h"
 #include "string_util.h"
 #include "overworld.h"
+#include "pokemon_preview_menu.h"
 #include "field_weather.h"
 #include "battle_tower.h"
 #include "gym_leader_rematch.h"
@@ -381,6 +382,9 @@ static void CreateBattleStartTask(u8 transition, u16 song)
 
     gTasks[taskId].tTransition = transition;
     PlayMapChosenOrBattleBGM(song);
+
+    // Close pokemon preview menu here
+    HidePokemonPreviewMenu(FALSE);
 }
 
 #undef tState

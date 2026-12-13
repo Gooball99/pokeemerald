@@ -46,6 +46,7 @@ static u8 GetWildMonHeaderData(u16 *landMons, u16 *surfMons, u16 *fishMons, u16 
 static u8 GetWildMonData(u16 headerId, u16 *landMons, u8 monType);
 // Draw mons, returns an index of where the next mon should be drawn
 static void DrawWildMonData(u8 *drawIndex, u16 *mons, u8 numSlots);
+static void GetPokemonIconXandY(u8 *x, u8 *y, u8 drawIndex);
 static u8 FilterUniqueMonData(const struct WildPokemon *monsInfo, u16 *monArray, size_t arraySize);
 static bool8 ArrayContainsMon(u16 *monArray, size_t size, u16 species);
 static void PokemonIconToSilhouette(struct Sprite *sprite);
@@ -218,31 +219,36 @@ static bool8 ArrayContainsMon(u16 *monArray, size_t size, u16 species)
     return 0;
 }
 
-// Draw the pokemon functions
+// Function to draw the pokemon icon onto the menu
 static void DrawWildMonData(u8 *drawIndex, u16 *mons, u8 numSlots)
 {
     u8 i = 0;
     u8 spriteId = 0;
+
+    u8 x = 0;
+    u8 y = 0;
     
     for (i = 0; i < numSlots; i++)
     {
+        // Determine X and Y coordinates for drawing the pokemon
+        GetPokemonIconXandY(&x, &y, *drawIndex);
         if (mons[i] != SPECIES_NONE && !ArrayContainsMon(sDrawnPokemon, MAX_NUM_SPRITES, mons[i]))
         {
             SafeLoadMonIconPalette(mons[i]);
             // If the pokemon is caught, don't withhold anything
             if(GetSetPokedexFlag(SpeciesToNationalPokedexNum(mons[i]), FLAG_GET_CAUGHT))
-                spriteId = CreateMonIconNoPersonality(mons[i], SpriteCB_MonIcon, (24 * *drawIndex) + 20, 12, 4, FALSE);
+                spriteId = CreateMonIconNoPersonality(mons[i], SpriteCB_MonIcon, x, y, 4, FALSE);
 
             // If the pokemon is seen but not caught, show a silhouette
             else if (GetSetPokedexFlag(SpeciesToNationalPokedexNum(mons[i]), FLAG_GET_SEEN))
             {
-                spriteId = CreateMonIconNoPersonality(mons[i], SpriteCB_BlackenSprite, (24 * *drawIndex) + 20, 12, 4, FALSE);
+                spriteId = CreateMonIconNoPersonality(mons[i], SpriteCB_BlackenSprite, x, y, 4, FALSE);
                 gSprites[spriteId].invisible = TRUE;
             }
             
             // If the pokemon has never been seen, display a question mark sprite
             else
-                spriteId = CreateMonIconNoPersonality(SPECIES_OLD_UNOWN_Z, SpriteCB_MonIcon, (24 * *drawIndex) + 20, 12, 4, FALSE);
+                spriteId = CreateMonIconNoPersonality(SPECIES_OLD_UNOWN_Z, SpriteCB_MonIcon, x, y, 4, FALSE);
         
             gSprites[spriteId].oam.priority = 0;
 
@@ -253,6 +259,21 @@ static void DrawWildMonData(u8 *drawIndex, u16 *mons, u8 numSlots)
             (*drawIndex)++;
         }
     }
+}
+
+// This doesn't need to be a function but I already made it so too late.
+static void GetPokemonIconXandY(u8 *x, u8 *y, u8 drawIndex)
+{
+    // Define our default coordinates
+    u8 defaultYCoordinate = 12;
+    u8 defaultXCoordinate = 20;
+    u8 iconWidth = 24;
+    u8 iconHeight = 24;
+
+    (*x) = ((drawIndex % MAX_POKEMON_PREVIEW_WIDTH) * iconWidth) + defaultXCoordinate; 
+    (*y) = ((drawIndex / MAX_POKEMON_PREVIEW_WIDTH) * iconHeight) + defaultYCoordinate;
+
+    //DebugPrintfLevel(MGBA_LOG_DEBUG, "X: %d, Y: %d\n", *x, *y);
 }
 
 // Replace all pixels in vram to nothing but black
@@ -270,8 +291,6 @@ static void PokemonIconToSilhouette(struct Sprite *sprite)
     numBytes = 16 * TILE_SIZE_4BPP;
     vramPtr = (u16 *)(OBJ_VRAM0 + sprite->oam.tileNum * TILE_SIZE_4BPP);
     
-    // DebugPrintfLevel(MGBA_LOG_DEBUG, "Pixels in sprite: %d\n", numBytes);
-
     // Check each pixel to see if it is a nonzero (transparent) bit
     // Each pixel is a nibble (half a byte), yet consists of four nibbles
     // Since C only supports down to single bytes, we gotta do it like this and look at nibbles the dumb way
