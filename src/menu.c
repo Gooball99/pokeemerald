@@ -61,6 +61,7 @@ static void WindowFunc_ClearStdWindowAndFrameToTransparent(u8, u8, u8, u8, u8, u
 static void task_free_buf_after_copying_tile_data_to_vram(u8 taskId);
 
 static EWRAM_DATA u8 sStartMenuWindowId = 0;
+static EWRAM_DATA u8 sPokemonPreviewMenuWindowId = 0;
 static EWRAM_DATA u8 sMapNamePopupWindowId = 0;
 static EWRAM_DATA struct Menu sMenu = {0};
 static EWRAM_DATA u16 sTileNum = 0;
@@ -144,6 +145,7 @@ void InitStandardTextBoxWindows(void)
 {
     InitWindows(sStandardTextBox_WindowTemplates);
     sStartMenuWindowId = WINDOW_NONE;
+    sPokemonPreviewMenuWindowId = WINDOW_NONE;
     sMapNamePopupWindowId = WINDOW_NONE;
 }
 
@@ -497,6 +499,31 @@ u8 AddStartMenuWindow(u8 numActions)
 u8 GetStartMenuWindowId(void)
 {
     return sStartMenuWindowId;
+}
+
+u8 AddPokemonPreviewMenuWindow(u8 numPokemon)
+{
+    u8 width = numPokemon > MAX_POKEMON_PREVIEW_WIDTH ? (MAX_POKEMON_PREVIEW_WIDTH * 3) : (numPokemon * 3);
+    u8 height = (((numPokemon / MAX_POKEMON_PREVIEW_WIDTH) + 1) * 3) - 1;
+
+    // Figure out what makes this look best
+    if (sPokemonPreviewMenuWindowId == WINDOW_NONE)
+        sPokemonPreviewMenuWindowId = AddWindowParameterized(0, 1, 1, width, height, 15, 0x139);
+    return sPokemonPreviewMenuWindowId;
+}
+
+u8 GetPokemonPreviewMenuWindowId(void)
+{
+    return sPokemonPreviewMenuWindowId;
+}
+
+u8 RemovePokemonPreviewMenuWindow(void)
+{
+    if (sPokemonPreviewMenuWindowId != WINDOW_NONE)
+    {
+        RemoveWindow(sPokemonPreviewMenuWindowId);
+        sPokemonPreviewMenuWindowId = WINDOW_NONE;
+    }
 }
 
 void RemoveStartMenuWindow(void)
