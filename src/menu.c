@@ -503,8 +503,9 @@ u8 GetStartMenuWindowId(void)
 
 u8 AddPokemonPreviewMenuWindow(u8 numPokemon)
 {
+    // Figure out what makes this look best
     if (sPokemonPreviewMenuWindowId == WINDOW_NONE)
-        sPokemonPreviewMenuWindowId = AddWindowParameterized(0, 1, 1, (numPokemon * 2.5), 3, 15, 0x139);
+        sPokemonPreviewMenuWindowId = AddWindowParameterized(0, 1, 1, (numPokemon * 3), 2, 15, 0x139);
     return sPokemonPreviewMenuWindowId;
 }
 

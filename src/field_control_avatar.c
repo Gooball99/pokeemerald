@@ -188,7 +188,7 @@ int ProcessPlayerFieldInput(struct FieldInput *input)
     {
         PlaySE(SE_WIN_OPEN);
         if (IsPokemonPreviewMenuOpen())
-            HidePokemonPreviewMenu();
+            HidePokemonPreviewMenu(FALSE);
         ShowStartMenu();
         return TRUE;
     }
@@ -198,7 +198,7 @@ int ProcessPlayerFieldInput(struct FieldInput *input)
     // Display my awesome pokemon screen
     if(input->pressedRButton)
     {
-        IsPokemonPreviewMenuOpen() ? HidePokemonPreviewMenu() : ShowPokemonPreviewMenu();
+        IsPokemonPreviewMenuOpen() ? HidePokemonPreviewMenu(TRUE) : ShowPokemonPreviewMenu();
     }
 
     return FALSE;

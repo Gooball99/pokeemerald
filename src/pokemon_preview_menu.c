@@ -6,6 +6,7 @@
 #include "palette.h"
 #include "party_menu.h"
 #include "pokedex.h"
+#include "map_name_popup.h"
 #include "pokenav.h"
 #include "safari_zone.h"
 #include "save.h"
@@ -47,6 +48,7 @@ static u8 GetWildMonData(u16 headerId, u16 *landMons, u8 monType);
 static void DrawWildMonData(u8 *drawIndex, u16 *mons, u8 numSlots);
 static u8 FilterUniqueMonData(const struct WildPokemon *monsInfo, u16 *monArray, size_t arraySize);
 static bool8 ArrayContainsMon(u16 *monArray, size_t size, u16 species);
+static void PokemonIconToSilhouette(struct Sprite *sprite);
 
 
 // Create a task action to display the menu
@@ -64,12 +66,13 @@ void ShowPokemonPreviewMenu(void)
 }
 
 // Public function to call to hide the pokemon preview menu
-void HidePokemonPreviewMenu(void)
+void HidePokemonPreviewMenu(bool8 playAudio)
 {
     HidePokemonPreviewMenuWindow();
     RemovePokemonPreviewMenuWindow();
     ErasePokemonIcons();
-    PlaySE(SE_PC_OFF);
+    if (playAudio)
+        PlaySE(SE_PC_OFF);
     sPokemonPreviewMenuOpen = 0;
 }
 
@@ -109,14 +112,16 @@ static bool32 InitPokemonPreviewMenuStep(void)
     if(numPokemon == 0)
         return FALSE;
 
+    HideMapNamePopUpWindow();
+
     DrawWildMonData(&drawIndex, landMons, NUM_LAND_MONS_ENCOUNTER_SLOTS);
     DrawWildMonData(&drawIndex, surfMons, NUM_WATER_MONS_ENCOUNTER_SLOTS);
     DrawWildMonData(&drawIndex, fishMons, NUM_FISHING_MONS_ENCOUNTER_SLOTS);
     DrawWildMonData(&drawIndex, rockMons, NUM_ROCK_SMASH_MONS_ENCOUNTER_SLOTS);
 
     LoadMessageBoxAndBorderGfx();
-    FillWindowPixelBuffer(GetPokemonPreviewMenuWindowId(), PIXEL_FILL(1));
     DrawStdWindowFrame(AddPokemonPreviewMenuWindow(drawIndex), FALSE);
+    // FillWindowPixelBuffer(GetPokemonPreviewMenuWindowId(), PIXEL_FILL(5));
     CopyWindowToVram(GetPokemonPreviewMenuWindowId(), COPYWIN_FULL);
     PlaySE(SE_DEX_PAGE);
     sPokemonPreviewMenuOpen = 1;
@@ -223,18 +228,22 @@ static void DrawWildMonData(u8 *drawIndex, u16 *mons, u8 numSlots)
     {
         if (mons[i] != SPECIES_NONE && !ArrayContainsMon(sDrawnPokemon, MAX_NUM_SPRITES, mons[i]))
         {
-            LoadMonIconPalette(mons[i]);
+            SafeLoadMonIconPalette(mons[i]);
             // If the pokemon is caught, don't withhold anything
             if(GetSetPokedexFlag(SpeciesToNationalPokedexNum(mons[i]), FLAG_GET_CAUGHT))
-                spriteId = CreateMonIconNoPersonality(mons[i], SpriteCB_MonIcon, (20 * *drawIndex) + 17, 15, 4, FALSE);
+                spriteId = CreateMonIconNoPersonality(mons[i], SpriteCB_MonIcon, (24 * *drawIndex) + 20, 12, 4, FALSE);
 
             // If the pokemon is seen but not caught, show a silhouette
             else if (GetSetPokedexFlag(SpeciesToNationalPokedexNum(mons[i]), FLAG_GET_SEEN))
-                spriteId = CreateMonIconNoPersonality(SPECIES_OLD_UNOWN_Z, SpriteCB_MonIcon, (20 * *drawIndex) + 17, 15, 4, FALSE);
+            {
+                spriteId = CreateMonIconNoPersonality(mons[i], SpriteCB_BlackenSprite, (24 * *drawIndex) + 20, 12, 4, FALSE);
+                gSprites[spriteId].invisible = TRUE;
+            }
             
             // If the pokemon has never been seen, display a question mark sprite
             else
-                spriteId = CreateMonIconNoPersonality(SPECIES_OLD_UNOWN_Z, SpriteCB_MonIcon, (20 * *drawIndex) + 17, 15, 4, FALSE);
+                spriteId = CreateMonIconNoPersonality(SPECIES_OLD_UNOWN_Z, SpriteCB_MonIcon, (24 * *drawIndex) + 20, 12, 4, FALSE);
+        
             gSprites[spriteId].oam.priority = 0;
 
             // Save loaded sprites so we know what needs to be destroyed later
@@ -242,11 +251,60 @@ static void DrawWildMonData(u8 *drawIndex, u16 *mons, u8 numSlots)
             sDrawnPokemon[*drawIndex] = mons[i];
 
             (*drawIndex)++;
-            DebugPrintfLevel(MGBA_LOG_DEBUG, "Species to draw: %d at index %d\n", mons[i], *drawIndex);
         }
     }
 }
 
+// Replace all pixels in vram to nothing but black
+// Since unseen pokemon are given the same palette as the player, we can safely use palette index 15 as our all black
+static void PokemonIconToSilhouette(struct Sprite *sprite)
+{
+    u32 numBytes = 0;
+    u16 *vramPtr = 0;
+    size_t i = 0;
+
+    // Set to trainer palette
+    // Maybe it's always 0 lmao?
+    sprite->oam.paletteNum = 0; //IndexOfSpritePaletteTag(OBJ_EVENT_PAL_TAG_BRENDAN);
+
+    numBytes = 16 * TILE_SIZE_4BPP;
+    vramPtr = (u16 *)(OBJ_VRAM0 + sprite->oam.tileNum * TILE_SIZE_4BPP);
+    
+    // DebugPrintfLevel(MGBA_LOG_DEBUG, "Pixels in sprite: %d\n", numBytes);
+
+    // Check each pixel to see if it is a nonzero (transparent) bit
+    // Each pixel is a nibble (half a byte), yet consists of four nibbles
+    // Since C only supports down to single bytes, we gotta do it like this and look at nibbles the dumb way
+    for (i = 0; i < numBytes/2; i++)
+    {
+        u16 pixel = vramPtr[i];
+
+        // Check our nibbles, then do bitwise operations. (& is checking if the value is a 0 or not. If it is, replace all nonzero values with F)
+        // |= is bitwise for or equals so it will always take the value if nonzero
+        // F is the palette index for player sprite black
+        if (pixel & 0x000F) vramPtr[i] |= 0x000F;
+        if (pixel & 0x00F0) vramPtr[i] |= 0x00F0;
+        if (pixel & 0x0F00) vramPtr[i] |= 0x0F00;
+        if (pixel & 0xF000) vramPtr[i] |= 0xF000;
+    }
+    sprite->invisible = FALSE;
+}
+
+void SpriteCB_BlackenSprite(struct Sprite *sprite)
+{
+    switch (sprite->data[0])
+    {
+        // We have to wait for the guy to be ready in VRAM, apparently
+        case 0:
+            sprite->data[0] = 1;
+            break;
+        case 1:
+            PokemonIconToSilhouette(sprite);
+            sprite->data[0] = 2;
+            sprite->callback = SpriteCallbackDummy; // This tells the sprite it's done. Stops any updates that would clear the vram modifcations
+            break;
+    }
+}
 
 // Lets us tell other functions to close this thing
 bool8 IsPokemonPreviewMenuOpen(void)
@@ -276,4 +334,3 @@ static void ErasePokemonIcons(void)
     }
     FreeMonIconPalettes();
 }
-

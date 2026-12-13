@@ -39,6 +39,7 @@
 #include "new_game.h"
 #include "palette.h"
 #include "play_time.h"
+#include "pokemon_preview_menu.h"
 #include "random.h"
 #include "roamer.h"
 #include "rotating_gate.h"
@@ -821,7 +822,10 @@ void LoadMapFromCameraTransition(u8 mapGroup, u8 mapNum)
 
     if (gMapHeader.regionMapSectionId != MAPSEC_BATTLE_FRONTIER
      || gMapHeader.regionMapSectionId != sLastMapSectionId)
+     {
         ShowMapNamePopup();
+        HidePokemonPreviewMenu(FALSE);
+     }
 }
 
 static void LoadMapFromWarp(bool32 a1)
@@ -1698,7 +1702,10 @@ void CB2_ReturnToFieldFadeFromBlack(void)
 static void FieldCB_FadeTryShowMapPopup(void)
 {
     if (gMapHeader.showMapName == TRUE && SecretBaseMapPopupEnabled() == TRUE)
+    {
         ShowMapNamePopup();
+        HidePokemonPreviewMenu(FALSE);
+    }
     FieldCB_WarpExitFadeFromBlack();
 }
 
@@ -1944,7 +1951,10 @@ static bool32 LoadMapInStepsLocal(u8 *state, bool32 a2)
         break;
     case 11:
         if (gMapHeader.showMapName == TRUE && SecretBaseMapPopupEnabled() == TRUE)
+        {
             ShowMapNamePopup();
+            HidePokemonPreviewMenu(FALSE);
+        }
         (*state)++;
         break;
     case 12:

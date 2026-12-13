@@ -13,7 +13,8 @@ enum
 
 void Task_ShowPokemonPreviewMenu(u8 taskId);
 void ShowPokemonPreviewMenu(void);
-void HidePokemonPreviewMenu(void);
+void HidePokemonPreviewMenu(bool8 playAudio);
+void SpriteCB_BlackenSprite(struct Sprite *sprite);
 bool8 IsPokemonPreviewMenuOpen(void);
 
 #endif // GUARD_POKEMON_PREVIEW_MENU_H
