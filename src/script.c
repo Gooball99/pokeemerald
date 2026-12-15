@@ -5,6 +5,7 @@
 #include "util.h"
 #include "constants/event_objects.h"
 #include "constants/map_scripts.h"
+#include "pokemon_preview_menu.h"
 
 #define RAM_SCRIPT_MAGIC 51
 
@@ -26,6 +27,7 @@ extern ScrCmdFunc gScriptCmdTableEnd[];
 
 void LockPlayerFieldControls(void)
 {
+    HidePokemonPreviewMenu(FALSE); // Turn off the radar if anything locks the player
     sLockFieldControls = TRUE;
 }
 

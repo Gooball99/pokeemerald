@@ -1,31 +1,16 @@
 #include "global.h"
 #include "menu.h"
-#include "new_game.h"
-#include "option_menu.h"
-#include "overworld.h"
-#include "palette.h"
-#include "party_menu.h"
 #include "pokedex.h"
 #include "map_name_popup.h"
-#include "pokenav.h"
-#include "safari_zone.h"
-#include "save.h"
-#include "scanline_effect.h"
-#include "script.h"
 #include "sound.h"
 #include "pokemon_preview_menu.h"
 #include "wild_encounter.h"
+#include "random.h"
 #include "pokemon_icon.h"
 #include "strings.h"
-#include "string_util.h"
 #include "task.h"
-#include "text.h"
-#include "text_window.h"
-#include "trainer_card.h"
 #include "window.h"
 #include "union_room.h"
-#include "constants/battle_frontier.h"
-#include "constants/rgb.h"
 #include "constants/songs.h"
 
 #define MAX_NUM_SPRITES (NUM_LAND_MONS_ENCOUNTER_SLOTS + NUM_WATER_MONS_ENCOUNTER_SLOTS + NUM_FISHING_MONS_ENCOUNTER_SLOTS + NUM_ROCK_SMASH_MONS_ENCOUNTER_SLOTS)
@@ -193,13 +178,15 @@ static u8 FilterUniqueMonData(const struct WildPokemon *monsInfo, u16 *monArray,
 {
     u8 uniqueMonCount = 0;
     size_t i = 0;
+    u16 species = SPECIES_NONE;
 
     for (i = 0; i < arraySize; i++)
     {
-        if(!ArrayContainsMon(monArray, arraySize, monsInfo[i].species))
+        species = GetRandomizedSpecies(monsInfo[i].species);
+        if(!ArrayContainsMon(monArray, arraySize, species))
         {
-            DebugPrintfLevel(MGBA_LOG_DEBUG, "Found unique species: %d", monsInfo[i].species);
-            monArray[uniqueMonCount] = monsInfo[i].species;
+            DebugPrintfLevel(MGBA_LOG_DEBUG, "Found unique species: %d", species);
+            monArray[uniqueMonCount] = species;
             uniqueMonCount++;
         }
     }
