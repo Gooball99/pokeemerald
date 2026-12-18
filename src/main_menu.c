@@ -229,10 +229,17 @@ static void CB2_NewGameBirchSpeech_ReturnFromNamingScreen(void);
 static void NewGameBirchSpeech_SetDefaultPlayerName(u8);
 static void Task_NewGameBirchSpeech_CreateNameYesNo(u8);
 static void Task_NewGameBirchSpeech_ProcessNameYesNoMenu(u8);
-void CreateYesNoMenuParameterized(u8, u8, u16, u16, u8, u8);
+void CreateYesNoMenuParameterized(u8, u8, u16, u16, u8, u8, u8);
 static void Task_NewGameBirchSpeech_SlidePlatformAway2(u8);
 static void Task_NewGameBirchSpeech_ReshowBirchLotad(u8);
 static void Task_NewGameBirchSpeech_WaitForSpriteFadeInAndTextPrinter(u8);
+static void Task_NewGameBirchSpeech_HarderWorld(u8);
+static void Task_NewGameBirchSpeech_CreateNuzlockKnowledgeYesNo(u8);
+static void Task_NewGameBirchSpeech_ProcessNuzlockKnowledgeYesNo(u8);
+static void Task_NewGameBirchSpeech_ExplainNuzlocke(u8);
+static void Task_NewGameBirchSpeech_EnableNuzlocke(u8);
+static void Task_NewGameBirchSpeech_CreateNuzlockeYesNo(u8);
+static void Task_NewGameBirchSpeech_ProcessNuzlockeYesNo(u8);
 static void Task_NewGameBirchSpeech_OneMoreThing(u8);
 static void Task_NewGameBirchSpeech_CreateRandomizerYesNo(u8);
 static void Task_NewGameBirchSpeech_ProcessRandomizerYesNo(u8);
@@ -1625,7 +1632,7 @@ static void Task_NewGameBirchSpeech_CreateNameYesNo(u8 taskId)
 {
     if (!RunTextPrintersAndIsPrinter0Active())
     {
-        CreateYesNoMenuParameterized(2, 1, 0xF3, 0xDF, 2, 15);
+        CreateYesNoMenuParameterized(2, 1, 0xF3, 0xDF, 2, 15, 0);
         gTasks[taskId].func = Task_NewGameBirchSpeech_ProcessNameYesNoMenu;
     }
 }
@@ -1696,24 +1703,112 @@ static void Task_NewGameBirchSpeech_WaitForSpriteFadeInAndTextPrinter(u8 taskId)
         gSprites[gTasks[taskId].tLotadSpriteId].oam.objMode = ST_OAM_OBJ_NORMAL;
         if (!RunTextPrintersAndIsPrinter0Active())
         {
-            gTasks[taskId].func = Task_NewGameBirchSpeech_OneMoreThing;
+            gTasks[taskId].func = Task_NewGameBirchSpeech_HarderWorld;
         }
+    }
+}
+
+// Nuzlocke blocke
+static void Task_NewGameBirchSpeech_HarderWorld(u8 taskId)
+{
+    if (!RunTextPrintersAndIsPrinter0Active())
+    {
+        NewGameBirchSpeech_ClearWindow(0);
+        StringExpandPlaceholders(gStringVar4, gText_Birch_HarderWorld);
+        AddTextPrinterForMessage(TRUE);
+        gTasks[taskId].func = Task_NewGameBirchSpeech_CreateNuzlockKnowledgeYesNo;    
+    }
+}
+
+static void Task_NewGameBirchSpeech_CreateNuzlockKnowledgeYesNo(u8 taskId)
+{
+    if (!RunTextPrintersAndIsPrinter0Active())
+    {
+        CreateYesNoMenuParameterized(2, 1, 0xF3, 0xDF, 2, 15, 0);
+        gTasks[taskId].func = Task_NewGameBirchSpeech_ProcessNuzlockKnowledgeYesNo;
+    }
+}
+
+static void Task_NewGameBirchSpeech_ProcessNuzlockKnowledgeYesNo(u8 taskId)
+{
+    switch (Menu_ProcessInputNoWrapClearOnChoose())
+    {
+        case 0:
+            PlaySE(SE_SELECT);
+            gTasks[taskId].func = Task_NewGameBirchSpeech_EnableNuzlocke;
+            break;
+        case MENU_B_PRESSED:
+        case 1:
+            PlaySE(SE_SELECT);
+            gTasks[taskId].func = Task_NewGameBirchSpeech_ExplainNuzlocke;
+    }
+}
+
+static void Task_NewGameBirchSpeech_ExplainNuzlocke(u8 taskId)
+{
+    if (!RunTextPrintersAndIsPrinter0Active())
+    {
+        NewGameBirchSpeech_ShowDialogueWindow(0, 1);
+        StringExpandPlaceholders(gStringVar4, gText_Birch_ExplainNuzlocke);
+        AddTextPrinterForMessage(TRUE);
+        gTasks[taskId].func = Task_NewGameBirchSpeech_EnableNuzlocke;        
+    }
+}
+
+static void Task_NewGameBirchSpeech_EnableNuzlocke(u8 taskId)
+{
+    if (!RunTextPrintersAndIsPrinter0Active())
+    {
+        NewGameBirchSpeech_ShowDialogueWindow(0, 1);
+        StringExpandPlaceholders(gStringVar4, gText_Birch_EnableNuzlocke);
+        AddTextPrinterForMessage(TRUE);
+        gTasks[taskId].func = Task_NewGameBirchSpeech_CreateNuzlockeYesNo;  
+    }
+}
+
+static void Task_NewGameBirchSpeech_CreateNuzlockeYesNo(u8 taskId)
+{
+    if (!RunTextPrintersAndIsPrinter0Active())
+    {
+        CreateYesNoMenuParameterized(2, 1, 0xF3, 0xDF, 2, 15, 1);
+        gTasks[taskId].func = Task_NewGameBirchSpeech_ProcessNuzlockeYesNo;
+    }    
+}
+
+static void Task_NewGameBirchSpeech_ProcessNuzlockeYesNo(u8 taskId)
+{
+    switch (Menu_ProcessInputNoWrapClearOnChoose())
+    {
+        case 0:
+            PlaySE(SE_SELECT);
+            gNuzlockeOn = 1;
+            gTasks[taskId].func = Task_NewGameBirchSpeech_OneMoreThing;
+            NewGameBirchSpeech_ClearWindow(0);
+            break;
+        case MENU_B_PRESSED:
+        case 1:
+            PlaySE(SE_SELECT);
+            gTasks[taskId].func = Task_NewGameBirchSpeech_OneMoreThing;
+            NewGameBirchSpeech_ClearWindow(0);
     }
 }
 
 static void Task_NewGameBirchSpeech_OneMoreThing(u8 taskId)
 {
-    NewGameBirchSpeech_ClearWindow(0);
-    StringExpandPlaceholders(gStringVar4, gText_Birch_OneMoreThing);
-    AddTextPrinterForMessage(TRUE);
-    gTasks[taskId].func = Task_NewGameBirchSpeech_CreateRandomizerYesNo;
+    if (!RunTextPrintersAndIsPrinter0Active())
+    {
+        NewGameBirchSpeech_ShowDialogueWindow(0, 1);
+        StringExpandPlaceholders(gStringVar4, gText_Birch_OneMoreThing);
+        AddTextPrinterForMessage(TRUE);
+        gTasks[taskId].func = Task_NewGameBirchSpeech_CreateRandomizerYesNo;
+    }
 }
 
 static void Task_NewGameBirchSpeech_CreateRandomizerYesNo(u8 taskId)
 {
     if (!RunTextPrintersAndIsPrinter0Active())
     {
-        CreateYesNoMenuParameterized(2, 1, 0xF3, 0xDF, 2, 15);
+        CreateYesNoMenuParameterized(2, 1, 0xF3, 0xDF, 2, 15, 1);
         gTasks[taskId].func = Task_NewGameBirchSpeech_ProcessRandomizerYesNo;
     }
 }
@@ -2312,10 +2407,10 @@ static void NewGameBirchSpeech_WaitForThisIsPokemonText(struct TextPrinterTempla
     }
 }
 
-void CreateYesNoMenuParameterized(u8 x, u8 y, u16 baseTileNum, u16 baseBlock, u8 yesNoPalNum, u8 winPalNum)
+void CreateYesNoMenuParameterized(u8 x, u8 y, u16 baseTileNum, u16 baseBlock, u8 yesNoPalNum, u8 winPalNum, u8 initialPos)
 {
     struct WindowTemplate template = CreateWindowTemplate(0, x + 1, y + 1, 5, 4, winPalNum, baseBlock);
-    CreateYesNoMenu(&template, baseTileNum, yesNoPalNum, 0);
+    CreateYesNoMenu(&template, baseTileNum, yesNoPalNum, initialPos);
 }
 
 static void NewGameBirchSpeech_ShowDialogueWindow(u8 windowId, u8 copyToVram)
