@@ -504,7 +504,7 @@ u8 GetStartMenuWindowId(void)
 u8 AddPokemonPreviewMenuWindow(u8 numPokemon)
 {
     u8 width = numPokemon > MAX_POKEMON_PREVIEW_WIDTH ? (MAX_POKEMON_PREVIEW_WIDTH * 3) : (numPokemon * 3);
-    u8 height = (((numPokemon / MAX_POKEMON_PREVIEW_WIDTH) + 1) * 3) - 1;
+    u8 height = (((numPokemon / (MAX_POKEMON_PREVIEW_WIDTH+1)) + 1) * 3) - 1;
 
     // Figure out what makes this look best
     if (sPokemonPreviewMenuWindowId == WINDOW_NONE)
@@ -2127,6 +2127,7 @@ void BlitMenuInfoIcon(u8 windowId, u8 iconId, u16 x, u16 y)
     BlitBitmapRectToWindow(windowId, &gMenuInfoElements_Gfx[sMenuInfoIcons[iconId].offset * 32], 0, 0, 128, 128, x, y, sMenuInfoIcons[iconId].width, sMenuInfoIcons[iconId].height);
 }
 
+// Check me!
 void BufferSaveMenuText(u8 textId, u8 *dest, u8 color)
 {
     s32 curFlag;

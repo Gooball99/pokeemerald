@@ -1333,7 +1333,7 @@ static void ShowSaveInfoWindow(void)
 {
     struct WindowTemplate saveInfoWindow = sSaveInfoWindowTemplate;
     u8 gender;
-    u8 color;
+    u8 color = TEXT_COLOR_GREEN;
     u32 xOffset;
     u32 yOffset;
 
@@ -1345,13 +1345,8 @@ static void ShowSaveInfoWindow(void)
     sSaveInfoWindowId = AddWindow(&saveInfoWindow);
     DrawStdWindowFrame(sSaveInfoWindowId, FALSE);
 
-    gender = gSaveBlock2Ptr->playerGender;
-    color = TEXT_COLOR_RED;  // Red when female, blue when male.
-
-    if (gender == MALE)
-    {
-        color = TEXT_COLOR_BLUE;
-    }
+    if (FlagGet(FLAG_RANDOMIZER)) color = TEXT_COLOR_BLUE;
+    if (FlagGet(FLAG_NUZLOCKE)) color = TEXT_COLOR_RED;
 
     // Print region name
     yOffset = 1;
@@ -1364,6 +1359,8 @@ static void ShowSaveInfoWindow(void)
     BufferSaveMenuText(SAVE_MENU_NAME, gStringVar4, color);
     xOffset = GetStringRightAlignXOffset(FONT_NORMAL, gStringVar4, 0x70);
     PrintPlayerNameOnWindow(sSaveInfoWindowId, gStringVar4, xOffset, yOffset);
+
+    color = TEXT_COLOR_GREEN;
 
     // Print badge count
     yOffset += 16;

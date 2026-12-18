@@ -49,6 +49,16 @@ gText_Birch_YourePlayer::
 	.string "I get it now!\p"
 	.string "$"
 
+gText_Birch_OneMoreThing::
+	.string "And just one more thing.\p"
+	.string "Perhaps this world has already shown\n"
+	.string "you everything it has to offer. If\l"
+	.string "that's the case, I could make things\l"
+	.string "a touch more interesting.\p"
+	.string "Would you like to randomize the Hoenn\n"
+	.string "region?\p"
+	.string "$"
+
 gText_Birch_AreYouReady::
 	.string "All right, are you ready?\p"
 	.string "Your very own adventure is about\n"

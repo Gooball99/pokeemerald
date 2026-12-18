@@ -20,4 +20,8 @@ u16 Random2(void);
 void SeedRng(u16 seed);
 void SeedRng2(u16 seed);
 
+// Perhaps not the right place for this, but I think it's fair to add the randomizer seed here
+u32 GetRandomizerSeed();
+u16 GetRandomizedSpecies(u16 species); // Apply randomization to a species
+
 #endif // GUARD_RANDOM_H

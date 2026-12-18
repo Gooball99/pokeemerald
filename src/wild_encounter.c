@@ -382,7 +382,7 @@ static void CreateWildMon(u16 species, u8 level)
 
     ZeroEnemyPartyMons();
     checkCuteCharm = TRUE;
-
+    
     switch (gSpeciesInfo[species].genderRatio)
     {
     case MON_MALE:
@@ -814,22 +814,22 @@ u16 GetLocalWildMon(bool8 *isWaterMon)
         return SPECIES_NONE;
     // Land Pokémon
     else if (landMonsInfo != NULL && waterMonsInfo == NULL)
-        return landMonsInfo->wildPokemon[ChooseWildMonIndex_Land()].species;
+        return GetRandomizedSpecies(landMonsInfo->wildPokemon[ChooseWildMonIndex_Land()].species);
     // Water Pokémon
     else if (landMonsInfo == NULL && waterMonsInfo != NULL)
     {
         *isWaterMon = TRUE;
-        return waterMonsInfo->wildPokemon[ChooseWildMonIndex_WaterRock()].species;
+        return GetRandomizedSpecies(waterMonsInfo->wildPokemon[ChooseWildMonIndex_WaterRock()].species);
     }
     // Either land or water Pokémon
     if ((Random() % 100) < 80)
     {
-        return landMonsInfo->wildPokemon[ChooseWildMonIndex_Land()].species;
+        return GetRandomizedSpecies(landMonsInfo->wildPokemon[ChooseWildMonIndex_Land()].species);
     }
     else
     {
         *isWaterMon = TRUE;
-        return waterMonsInfo->wildPokemon[ChooseWildMonIndex_WaterRock()].species;
+        return GetRandomizedSpecies(waterMonsInfo->wildPokemon[ChooseWildMonIndex_WaterRock()].species);
     }
 }
 
