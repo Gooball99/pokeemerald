@@ -208,7 +208,11 @@ void NewGameInitData(void)
     ResetTrainerHillResults();
     ResetContestLinkResults();
     if (gRandomizeOn) FlagSet(FLAG_RANDOMIZER);
-    if (gNuzlockeOn) FlagSet(FLAG_NUZLOCKE);
+    if (gNuzlockeOn)
+    {
+        FlagSet(FLAG_NUZLOCKE);
+        gSaveBlock2Ptr->optionsBattleStyle = OPTIONS_BATTLE_STYLE_SET;
+    }
 }
 
 static void ResetMiniGamesRecords(void)
