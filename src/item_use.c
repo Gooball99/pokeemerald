@@ -29,6 +29,7 @@
 #include "palette.h"
 #include "party_menu.h"
 #include "pokeblock.h"
+#include "pokedex.h"
 #include "pokemon.h"
 #include "script.h"
 #include "sound.h"
@@ -941,9 +942,18 @@ void ItemUseOutOfBattle_EvolutionStone(u8 taskId)
     SetUpItemUseCallback(taskId);
 }
 
+// I wonder if I can just do it here.
 void ItemUseInBattle_PokeBall(u8 taskId)
 {
-    if (IsPlayerPartyAndPokemonStorageFull() == FALSE) // have room for mon?
+    // We always wanna be able to catch a shiny; I'm not evil
+    bool8 isShiny = IsMonShiny(&gEnemyParty[0]);
+    bool8 isCaught  = GetSetPokedexFlag(SpeciesToNationalPokedexNum(GetMonData(&gEnemyParty[0], MON_DATA_SPECIES)), FLAG_GET_CAUGHT);
+
+    if (FlagGet(FLAG_NUZLOCKE) && FlagGet(ENCOUNTER_TABLE_START + GetCurrentRegionMapSectionId()) && !isShiny)
+        DisplayItemMessage(taskId, FONT_NORMAL, gText_Nuzlocke_Encountered, CloseItemMessage); 
+    else if (FlagGet(FLAG_NUZLOCKE) && isCaught)
+        DisplayItemMessage(taskId, FONT_NORMAL, gText_Nuzlocke_SpeciesClause, CloseItemMessage); 
+    else if (IsPlayerPartyAndPokemonStorageFull() == FALSE) // have room for mon?
     {
         RemoveBagItem(gSpecialVar_ItemId, 1);
         if (CurrentBattlePyramidLocation() == PYRAMID_LOCATION_NONE)
@@ -989,8 +999,9 @@ static void Task_UseStatIncreaseItem(u8 taskId)
 void ItemUseInBattle_StatIncrease(u8 taskId)
 {
     u16 partyId = gBattlerPartyIndexes[gBattlerInMenuId];
-
-    if (ExecuteTableBasedItemEffect(&gPlayerParty[partyId], gSpecialVar_ItemId, partyId, 0) != FALSE)
+    if (FlagGet(FLAG_NUZLOCKE))
+        DisplayItemMessage(taskId, FONT_NORMAL, gText_Nuzlocked, CloseItemMessage);
+    else if (ExecuteTableBasedItemEffect(&gPlayerParty[partyId], gSpecialVar_ItemId, partyId, 0) != FALSE)
     {
         if (CurrentBattlePyramidLocation() == PYRAMID_LOCATION_NONE)
             DisplayItemMessage(taskId, FONT_NORMAL, gText_WontHaveEffect, CloseItemMessage);
@@ -1020,14 +1031,24 @@ static void ItemUseInBattle_ShowPartyMenu(u8 taskId)
 
 void ItemUseInBattle_Medicine(u8 taskId)
 {
-    gItemUseCB = ItemUseCB_Medicine;
-    ItemUseInBattle_ShowPartyMenu(taskId);
+    if (FlagGet(FLAG_NUZLOCKE))
+        DisplayItemMessage(taskId, FONT_NORMAL, gText_Nuzlocked, CloseItemMessage);
+    else
+    {
+        gItemUseCB = ItemUseCB_Medicine;
+        ItemUseInBattle_ShowPartyMenu(taskId);
+    }
 }
 
 void ItemUseInBattle_InflictStatus(u8 taskId)
 {
-    gItemUseCB = ItemUseCB_InflictStatus;
-    ItemUseInBattle_ShowPartyMenu(taskId);
+    if (FlagGet(FLAG_NUZLOCKE))
+        DisplayItemMessage(taskId, FONT_NORMAL, gText_Nuzlocked, CloseItemMessage);
+    else
+    {
+        gItemUseCB = ItemUseCB_InflictStatus;
+        ItemUseInBattle_ShowPartyMenu(taskId);
+    }
 }
 
 // Unused. Sacred Ash cannot be used in battle
@@ -1049,11 +1070,16 @@ void ItemUseInBattle_Escape(u8 taskId)
 
     if((gBattleTypeFlags & BATTLE_TYPE_TRAINER) == FALSE)
     {
-        RemoveUsedItem();
-        if (CurrentBattlePyramidLocation() == PYRAMID_LOCATION_NONE)
-            DisplayItemMessage(taskId, FONT_NORMAL, gStringVar4, Task_FadeAndCloseBagMenu);
+        if (FlagGet(FLAG_NUZLOCKE))
+            DisplayItemMessage(taskId, FONT_NORMAL, gText_Nuzlocked, CloseItemMessage);
         else
-            DisplayItemMessageInBattlePyramid(taskId, gStringVar4, CloseBattlePyramidBag);
+        {
+            RemoveUsedItem();
+            if (CurrentBattlePyramidLocation() == PYRAMID_LOCATION_NONE)
+                DisplayItemMessage(taskId, FONT_NORMAL, gStringVar4, Task_FadeAndCloseBagMenu);
+            else
+                DisplayItemMessageInBattlePyramid(taskId, gStringVar4, CloseBattlePyramidBag);
+        }
     }
     else
     {
@@ -1107,28 +1133,33 @@ void ItemUseOutOfBattle_EnigmaBerry(u8 taskId)
 
 void ItemUseInBattle_EnigmaBerry(u8 taskId)
 {
-    switch (GetItemEffectType(gSpecialVar_ItemId))
+    if (FlagGet(FLAG_NUZLOCKE))
+        DisplayItemMessage(taskId, FONT_NORMAL, gText_Nuzlocked, CloseItemMessage); 
+    else
     {
-    case ITEM_EFFECT_X_ITEM:
-        ItemUseInBattle_StatIncrease(taskId);
-        break;
-    case ITEM_EFFECT_HEAL_HP:
-    case ITEM_EFFECT_CURE_POISON:
-    case ITEM_EFFECT_CURE_SLEEP:
-    case ITEM_EFFECT_CURE_BURN:
-    case ITEM_EFFECT_CURE_FREEZE:
-    case ITEM_EFFECT_CURE_PARALYSIS:
-    case ITEM_EFFECT_CURE_ALL_STATUS:
-    case ITEM_EFFECT_CURE_CONFUSION:
-    case ITEM_EFFECT_CURE_INFATUATION:
-        ItemUseInBattle_Medicine(taskId);
-        break;
-    case ITEM_EFFECT_HEAL_PP:
-        ItemUseInBattle_PPRecovery(taskId);
-        break;
-    default:
-        ItemUseOutOfBattle_CannotUse(taskId);
-        break;
+        switch (GetItemEffectType(gSpecialVar_ItemId))
+        {
+        case ITEM_EFFECT_X_ITEM:
+            ItemUseInBattle_StatIncrease(taskId);
+            break;
+        case ITEM_EFFECT_HEAL_HP:
+        case ITEM_EFFECT_CURE_POISON:
+        case ITEM_EFFECT_CURE_SLEEP:
+        case ITEM_EFFECT_CURE_BURN:
+        case ITEM_EFFECT_CURE_FREEZE:
+        case ITEM_EFFECT_CURE_PARALYSIS:
+        case ITEM_EFFECT_CURE_ALL_STATUS:
+        case ITEM_EFFECT_CURE_CONFUSION:
+        case ITEM_EFFECT_CURE_INFATUATION:
+            ItemUseInBattle_Medicine(taskId);
+            break;
+        case ITEM_EFFECT_HEAL_PP:
+            ItemUseInBattle_PPRecovery(taskId);
+            break;
+        default:
+            ItemUseOutOfBattle_CannotUse(taskId);
+            break;
+        }
     }
 }
 

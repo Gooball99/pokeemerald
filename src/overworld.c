@@ -1551,6 +1551,7 @@ void CB2_NewGame(void)
     SetMainCallback2(CB2_Overworld);
 }
 
+// Return here to freaking lose in nuzlocke mode!
 void CB2_WhiteOut(void)
 {
     u8 state;
