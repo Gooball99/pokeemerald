@@ -39,6 +39,7 @@
 #include "constants/battle_frontier.h"
 #include "constants/battle_move_effects.h"
 #include "constants/battle_script_commands.h"
+#include "constants/flags.h"
 #include "constants/hold_effects.h"
 #include "constants/item_effects.h"
 #include "constants/items.h"
@@ -2870,6 +2871,10 @@ void CalculateMonStats(struct Pokemon *mon)
     {
         currentHP = newMaxHP;
     }
+    else if (currentHP == 0 && FlagGet(FLAG_NUZLOCKE))
+    {
+        currentHP = 0; // stay dead lmao
+    }
     else if (currentHP != 0)
     {
         // BUG: currentHP is unintentionally able to become <= 0 after the instruction below. This causes the pomeg berry glitch.
@@ -2888,6 +2893,7 @@ void CalculateMonStats(struct Pokemon *mon)
 void BoxMonToMon(const struct BoxPokemon *src, struct Pokemon *dest)
 {
     u32 value = 0;
+    u16 hp = 0;
     dest->box = *src;
     SetMonData(dest, MON_DATA_STATUS, &value);
     SetMonData(dest, MON_DATA_HP, &value);
@@ -2895,6 +2901,9 @@ void BoxMonToMon(const struct BoxPokemon *src, struct Pokemon *dest)
     value = MAIL_NONE;
     SetMonData(dest, MON_DATA_MAIL, &value);
     CalculateMonStats(dest);
+    // Kill the sucker (if to be killed)
+    if(src->secure.substructs->type3.nuzlockeFainted && FlagGet(FLAG_NUZLOCKE))
+        SetMonData(dest, MON_DATA_HP, &hp);  
 }
 
 u8 GetLevelFromMonExp(struct Pokemon *mon)
@@ -3973,8 +3982,8 @@ u32 GetBoxMonData3(struct BoxPokemon *boxMon, s32 field, u8 *data)
     case MON_DATA_WORLD_RIBBON:
         retVal = substruct3->worldRibbon;
         break;
-    case MON_DATA_UNUSED_RIBBONS:
-        retVal = substruct3->unusedRibbons;
+    case MON_DATA_NUZLOCKE_FAINTED:
+        retVal = substruct3->nuzlockeFainted;
         break;
     case MON_DATA_MODERN_FATEFUL_ENCOUNTER:
         retVal = substruct3->modernFatefulEncounter;
@@ -4106,6 +4115,7 @@ void SetMonData(struct Pokemon *mon, s32 field, const void *dataArg)
         break;
     case MON_DATA_HP:
         SET16(mon->hp);
+        if(mon->hp == 0) SetBoxMonData(&mon->box, MON_DATA_NUZLOCKE_FAINTED, &mon->hp);
         break;
     case MON_DATA_MAX_HP:
         SET16(mon->maxHP);
@@ -4379,8 +4389,8 @@ void SetBoxMonData(struct BoxPokemon *boxMon, s32 field, const void *dataArg)
     case MON_DATA_WORLD_RIBBON:
         SET8(substruct3->worldRibbon);
         break;
-    case MON_DATA_UNUSED_RIBBONS:
-        SET8(substruct3->unusedRibbons);
+    case MON_DATA_NUZLOCKE_FAINTED:
+        SET8(substruct3->nuzlockeFainted);
         break;
     case MON_DATA_MODERN_FATEFUL_ENCOUNTER:
         SET8(substruct3->modernFatefulEncounter);
@@ -5021,7 +5031,7 @@ bool8 PokemonUseItemEffects(struct Pokemon *mon, u16 item, u8 partyIndex, u8 mov
                         // If Revive, update number of times revive has been used
                         if (effectFlags & (ITEM4_REVIVE >> 2))
                         {
-                            if (GetMonData(mon, MON_DATA_HP, NULL) != 0)
+                            if (GetMonData(mon, MON_DATA_HP, NULL) != 0 || FlagGet(FLAG_NUZLOCKE))
                             {
                                 itemEffectParam++;
                                 break;

@@ -21,6 +21,7 @@
 #include "sprite.h"
 #include "string_util.h"
 #include "tv.h"
+#include "constants/flags.h"
 #include "constants/items.h"
 #include "constants/battle_frontier.h"
 
@@ -37,6 +38,8 @@ void HealPlayerParty(void)
     for(i = 0; i < gPlayerPartyCount; i++)
     {
         u16 maxHP = GetMonData(&gPlayerParty[i], MON_DATA_MAX_HP);
+        u16 currentHP = GetMonData(&gPlayerParty[i], MON_DATA_HP);
+        if(FlagGet(FLAG_NUZLOCKE) && currentHP == 0) continue;
         arg[0] = maxHP;
         arg[1] = maxHP >> 8;
         SetMonData(&gPlayerParty[i], MON_DATA_HP, arg);
