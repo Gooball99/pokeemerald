@@ -2906,6 +2906,7 @@ void BoxMonToMon(const struct BoxPokemon *src, struct Pokemon *dest)
         SetMonData(dest, MON_DATA_HP, &hp);  
 }
 
+// Here
 u8 GetLevelFromMonExp(struct Pokemon *mon)
 {
     u16 species = GetMonData(mon, MON_DATA_SPECIES, NULL);
@@ -4918,7 +4919,9 @@ bool8 PokemonUseItemEffects(struct Pokemon *mon, u16 item, u8 partyIndex, u8 mov
 
             // Rare Candy
             if ((itemEffect[i] & ITEM3_LEVEL_UP)
-             && GetMonData(mon, MON_DATA_LEVEL, NULL) != MAX_LEVEL)
+             && (GetMonData(mon, MON_DATA_LEVEL, NULL) != MAX_LEVEL 
+             && (FlagGet(FLAG_NUZLOCKE) && GetMonData(mon, MON_DATA_LEVEL, NULL) < GetCurrentLevelCap()))
+             && (FlagGet(FLAG_NUZLOCKE) && GetMonData(mon, MON_DATA_HP, NULL) > 0))
             {
                 dataUnsigned = gExperienceTables[gSpeciesInfo[GetMonData(mon, MON_DATA_SPECIES, NULL)].growthRate][GetMonData(mon, MON_DATA_LEVEL, NULL) + 1];
                 SetMonData(mon, MON_DATA_EXP, &dataUnsigned);
@@ -7182,4 +7185,20 @@ u8 *MonSpritesGfxManager_GetSpritePtr(u8 managerId, u8 spriteNum)
 
         return gfx->spritePointers[spriteNum];
     }
+}
+
+// Pretty much just check what gym badges the player has
+u8 GetCurrentLevelCap()
+{
+    u8 levelCap = 15;
+    if (FlagGet(FLAG_BADGE01_GET))  levelCap = 19;
+    if (FlagGet(FLAG_BADGE02_GET))  levelCap = 24;
+    if (FlagGet(FLAG_BADGE03_GET))  levelCap = 29;
+    if (FlagGet(FLAG_BADGE04_GET))  levelCap = 31;
+    if (FlagGet(FLAG_BADGE05_GET))  levelCap = 33;
+    if (FlagGet(FLAG_BADGE06_GET))  levelCap = 43;
+    if (FlagGet(FLAG_BADGE07_GET))  levelCap = 46;
+    if (FlagGet(FLAG_BADGE08_GET))  levelCap = 58;
+
+    return levelCap;
 }
