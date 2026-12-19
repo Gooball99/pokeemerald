@@ -1558,19 +1558,31 @@ void CB2_WhiteOut(void)
 
     if (++gMain.state >= 120)
     {
-        FieldClearVBlankHBlankCallbacks();
-        StopMapMusic();
-        ResetSafariZoneFlag_();
-        DoWhiteOut();
-        ResetInitialPlayerAvatarState();
-        ScriptContext_Init();
-        UnlockPlayerFieldControls();
-        gFieldCallback = FieldCB_WarpExitFadeFromBlack;
-        state = 0;
-        DoMapLoadLoop(&state);
-        SetFieldVBlankCallback();
-        SetMainCallback1(CB1_Overworld);
-        SetMainCallback2(CB2_Overworld);
+        if(FlagGet(FLAG_NUZLOCKE))
+        {
+            FieldClearVBlankHBlankCallbacks();
+            StopMapMusic();
+            ResetSafariZoneFlag_();
+            DoWhiteOut();
+            ClearSaveData();
+            DoSoftReset();
+        }
+        else
+        {
+            FieldClearVBlankHBlankCallbacks();
+            StopMapMusic();
+            ResetSafariZoneFlag_();
+            DoWhiteOut();
+            ResetInitialPlayerAvatarState();
+            ScriptContext_Init();
+            UnlockPlayerFieldControls();
+            gFieldCallback = FieldCB_WarpExitFadeFromBlack;
+            state = 0;
+            DoMapLoadLoop(&state);
+            SetFieldVBlankCallback();
+            SetMainCallback1(CB1_Overworld);
+            SetMainCallback2(CB2_Overworld);
+        }
     }
 }
 
