@@ -56,6 +56,7 @@ static void ResetMiniGamesRecords(void);
 EWRAM_DATA bool8 gDifferentSaveFile = FALSE;
 EWRAM_DATA bool8 gEnableContestDebugging = FALSE;
 EWRAM_DATA bool8 gRandomizeOn = FALSE;
+EWRAM_DATA bool8 gNuzlockeOn = FALSE;
 
 static const struct ContestWinner sContestWinnerPicDummy =
 {
@@ -207,6 +208,11 @@ void NewGameInitData(void)
     ResetTrainerHillResults();
     ResetContestLinkResults();
     if (gRandomizeOn) FlagSet(FLAG_RANDOMIZER);
+    if (gNuzlockeOn)
+    {
+        FlagSet(FLAG_NUZLOCKE);
+        gSaveBlock2Ptr->optionsBattleStyle = OPTIONS_BATTLE_STYLE_SET;
+    }
 }
 
 static void ResetMiniGamesRecords(void)

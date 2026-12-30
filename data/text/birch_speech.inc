@@ -49,6 +49,33 @@ gText_Birch_YourePlayer::
 	.string "I get it now!\p"
 	.string "$"
 
+gText_Birch_HarderWorld::
+	.string "Ah yes, last but not least, before\n"
+	.string "I forget.\p"
+	.string "POKéMON can oftentimes be a little\n"
+	.string "easy. I'm sure you're familiar with the\l"
+	.string "nuzlocke challenge, right?$"
+
+gText_Birch_ExplainNuzlocke::
+	.string "Very well, I shall explain.\p"
+	.string "A nuzlocke is a way to play where you\n"
+	.string "are only permitted to capture the\l"
+	.string "first POKéMON you see on each route.\p"
+	.string "In addition to this, POKéMON that have\n"
+	.string "fainted can no longer be revived in\l"
+	.string "any way.\p"
+	.string "Furthermore, in this game, you will\n"
+	.string "be unable to use items in battle, and\l"
+	.string "your POKéMON may not exceed the level\l"
+	.string "of the next gym's ace.\p"
+	.string "Finally, if you white out in battle\n"
+	.string "your save file will be wiped and you\l"
+	.string "will be required to start a new game\p"
+	.string "$"
+
+gText_Birch_EnableNuzlocke::
+	.string "Would you like to enable nuzlocke mode?$"
+
 gText_Birch_OneMoreThing::
 	.string "And just one more thing.\p"
 	.string "Perhaps this world has already shown\n"
@@ -56,8 +83,7 @@ gText_Birch_OneMoreThing::
 	.string "that's the case, I could make things\l"
 	.string "a touch more interesting.\p"
 	.string "Would you like to randomize the Hoenn\n"
-	.string "region?\p"
-	.string "$"
+	.string "region?$"
 
 gText_Birch_AreYouReady::
 	.string "All right, are you ready?\p"

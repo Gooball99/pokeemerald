@@ -11,10 +11,12 @@
 #include "strings.h"
 #include "task.h"
 #include "text.h"
+#include "event_data.h"
 #include "text_window.h"
 #include "window.h"
 #include "gba/m4a_internal.h"
 #include "constants/rgb.h"
+#include "constants/flags.h"
 
 #define tMenuSelection data[0]
 #define tTextSpeed data[1]
@@ -466,7 +468,7 @@ static void BattleScene_DrawChoices(u8 selection)
 
 static u8 BattleStyle_ProcessInput(u8 selection)
 {
-    if (JOY_NEW(DPAD_LEFT | DPAD_RIGHT))
+    if (JOY_NEW(DPAD_LEFT | DPAD_RIGHT) && !FlagGet(FLAG_NUZLOCKE))
     {
         selection ^= 1;
         sArrowPressed = TRUE;
@@ -483,7 +485,8 @@ static void BattleStyle_DrawChoices(u8 selection)
     styles[1] = 0;
     styles[selection] = 1;
 
-    DrawOptionMenuChoice(gText_BattleStyleShift, 104, YPOS_BATTLESTYLE, styles[0]);
+    if (!FlagGet(FLAG_NUZLOCKE))
+        DrawOptionMenuChoice(gText_BattleStyleShift, 104, YPOS_BATTLESTYLE, styles[0]);
     DrawOptionMenuChoice(gText_BattleStyleSet, GetStringRightAlignXOffset(FONT_NORMAL, gText_BattleStyleSet, 198), YPOS_BATTLESTYLE, styles[1]);
 }
 
