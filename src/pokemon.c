@@ -4918,24 +4918,16 @@ bool8 PokemonUseItemEffects(struct Pokemon *mon, u16 item, u8 partyIndex, u8 mov
             }
 
             // Rare Candy no nuz
-            if ((itemEffect[i] & ITEM3_LEVEL_UP) && (GetMonData(mon, MON_DATA_LEVEL, NULL) != MAX_LEVEL) && !FlagGet(FLAG_NUZLOCKE))                                          
+            if ((itemEffect[i] & ITEM3_LEVEL_UP) && (GetMonData(mon, MON_DATA_LEVEL, NULL) != MAX_LEVEL)
+                && !((FlagGet(FLAG_NUZLOCKE)) 
+                && (GetMonData(mon, MON_DATA_LEVEL, NULL) >= GetCurrentLevelCap() 
+                || GetMonData(mon, MON_DATA_HP, NULL) <= 0)))
             {
                 dataUnsigned = gExperienceTables[gSpeciesInfo[GetMonData(mon, MON_DATA_SPECIES, NULL)].growthRate][GetMonData(mon, MON_DATA_LEVEL, NULL) + 1];
                 SetMonData(mon, MON_DATA_EXP, &dataUnsigned);
                 CalculateMonStats(mon);
                 retVal = FALSE;
             }
-
-            if ((itemEffect[i] & ITEM3_LEVEL_UP) && (GetMonData(mon, MON_DATA_LEVEL, NULL) != MAX_LEVEL) && FlagGet(FLAG_NUZLOCKE) 
-                && GetMonData(mon, MON_DATA_LEVEL, NULL) < GetCurrentLevelCap() && GetMonData(mon, MON_DATA_HP, NULL) > 0)
-            {
-                dataUnsigned = gExperienceTables[gSpeciesInfo[GetMonData(mon, MON_DATA_SPECIES, NULL)].growthRate][GetMonData(mon, MON_DATA_LEVEL, NULL) + 1];
-                SetMonData(mon, MON_DATA_EXP, &dataUnsigned);
-                CalculateMonStats(mon);
-                retVal = FALSE;
-            }
-
-            // Rare Candy nuz
 
             // Cure status
             if ((itemEffect[i] & ITEM3_SLEEP)
