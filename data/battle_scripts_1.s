@@ -4241,6 +4241,10 @@ BattleScript_MoveUsedLoafingAroundMsg::
 	moveendto MOVEEND_NEXT_TARGET
 	end
 
+BattleScript_SelectingNotAllowedAbilityTruant::
+	printstring STRINGID_PKMNCANTUSEMOVETRUANT
+	endselectionscript
+
 BattleScript_IgnoresAndFallsAsleep::
 	printstring STRINGID_PKMNBEGANTONAP
 	waitmessage B_WAIT_TIME_LONG

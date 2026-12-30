@@ -81,6 +81,7 @@ extern const u8 BattleScript_SelectingTormentedMove[];
 extern const u8 BattleScript_MoveUsedIsTormented[];
 extern const u8 BattleScript_SelectingTormentedMoveInPalace[];
 extern const u8 BattleScript_SelectingNotAllowedMoveTaunt[];
+extern const u8 BattleScript_SelectingNotAllowedAbilityTruant[];
 extern const u8 BattleScript_MoveUsedIsTaunted[];
 extern const u8 BattleScript_SelectingNotAllowedMoveTauntInPalace[];
 extern const u8 BattleScript_WishComesTrue[];
