@@ -1026,6 +1026,17 @@ u8 TrySetCantSelectMoveBattleScript(void)
         }
     }
 
+    // Truant
+    if (gBattleMons[gActiveBattler].ability == ABILITY_TRUANT &&
+        gDisableStructs[gActiveBattler].truantCounter != 0 && 
+        gBattleMoves[move].power != 0)
+    {
+        gCurrentMove = move;
+
+        gSelectionBattleScripts[gActiveBattler] = BattleScript_SelectingNotAllowedAbilityTruant;
+        limitations++;
+    }
+
     if (GetImprisonedMovesCount(gActiveBattler, move))
     {
         gCurrentMove = move;
@@ -1117,6 +1128,11 @@ u8 CheckMoveLimitations(u8 battler, u8 unusableMoves, u8 check)
             unusableMoves |= gBitTable[i];
         // Choice Band
         if (holdEffect == HOLD_EFFECT_CHOICE_BAND && *choicedMove != MOVE_NONE && *choicedMove != MOVE_UNAVAILABLE && *choicedMove != gBattleMons[battler].moves[i])
+            unusableMoves |= gBitTable[i];
+        // Truant
+        if (gBattleMons[battler].ability == ABILITY_TRUANT && 
+            gDisableStructs[battler].truantCounter != 0 &&
+            gBattleMoves[gBattleMons[battler].moves[i]].power != 0)
             unusableMoves |= gBitTable[i];
     }
     return unusableMoves;
@@ -2070,13 +2086,14 @@ u8 AtkCanceler_UnableToUseMove(void)
             gBattleStruct->atkCancelerTracker++;
             break;
         case CANCELER_TRUANT: // truant
-            if (gBattleMons[gBattlerAttacker].ability == ABILITY_TRUANT && gDisableStructs[gBattlerAttacker].truantCounter)
+            if (gBattleMons[gBattlerAttacker].ability == ABILITY_TRUANT 
+                && gDisableStructs[gBattlerAttacker].truantCounter
+                && gBattleMoves[gCurrentMove].power != 0)
             {
                 CancelMultiTurnMoves(gBattlerAttacker);
                 gHitMarker |= HITMARKER_UNABLE_TO_USE_MOVE;
                 gBattleCommunication[MULTISTRING_CHOOSER] = B_MSG_LOAFING;
                 gBattlescriptCurrInstr = BattleScript_MoveUsedLoafingAround;
-                gMoveResultFlags |= MOVE_RESULT_MISSED;
                 effect = 1;
             }
             gBattleStruct->atkCancelerTracker++;
